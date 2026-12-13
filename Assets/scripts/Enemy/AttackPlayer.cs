@@ -2,25 +2,25 @@ using UnityEngine;
 
 public class AttackPlayer : MonoBehaviour
 {
-    [Header("±âº» ÄÄÆ÷³ÍÆ®")]
+    [Header("ê¸°ë³¸ ì»´í¬ë„ŒíŠ¸")]
     [SerializeField] private SpriteRenderer sr;
     [SerializeField] private Rigidbody2D rb;
     [SerializeField] private Transform player;
     [SerializeField] private Transform SensorPoint;
     [SerializeField] private LayerMask groundMask;
 
-    [Header("ÇÃ·¹ÀÌ¾î °¨Áö ¼³Á¤")]
+    [Header("í”Œë ˆì´ì–´ ê°ì§€ ì„¤ì •")]
     [SerializeField] private float detectRadius = 5f;
     [SerializeField] private float fovAngle = 90f;
     [SerializeField] private PlayerHealth playerHealth;
 
-    [Header("°ø°İ(µ¹Áø) ¼³Á¤")]
+    [Header("ê³µê²©(ëŒì§„) ì„¤ì •")]
     [SerializeField] private float moveSpeed = 7f;
     [SerializeField] private float attackInterval = 0.6f;
 
-    [Header("ÆĞÆ®·Ñ(¼øÂû) ¼³Á¤")]
+    [Header("íŒ¨íŠ¸ë¡¤(ìˆœì°°) ì„¤ì •")]
     [SerializeField] private float patrolSpeed = 2f;
-    [SerializeField] private float patrolDistance = 3f; // ½ÃÀÛ À§Ä¡ ±âÁØ ÁÂ¿ì ÀÌµ¿ °Å¸®
+    [SerializeField] private float patrolDistance = 3f; // ì‹œì‘ ìœ„ì¹˜ ê¸°ì¤€ ì¢Œìš° ì´ë™ ê±°ë¦¬
 
     private float attackTimer = 0f;
     private Vector2 startPosition;
@@ -29,6 +29,10 @@ public class AttackPlayer : MonoBehaviour
     private void Start()
     {
         GameObject objPlayer = GameObject.Find("TheKnight");
+        if (objPlayer == null)
+        {
+            objPlayer = GameObject.FindGameObjectWithTag("Player");
+        }
         if (objPlayer != null)
         {
             player = objPlayer.transform;
@@ -38,13 +42,13 @@ public class AttackPlayer : MonoBehaviour
         if (sr == null) sr = GetComponent<SpriteRenderer>();
         if (rb == null) rb = GetComponent<Rigidbody2D>();
 
-        // ±âÁØÀÌ µÉ ½ÃÀÛ À§Ä¡ ÀúÀå
+        // ê¸°ì¤€ì´ ë  ì‹œì‘ ìœ„ì¹˜ ì €ì¥
         startPosition = transform.position;
     }
 
     private void FixedUpdate()
     {
-        // 1. ÇÃ·¹ÀÌ¾î¸¦ °¨ÁöÇÏÁö ¸øÇÑ °æ¿ì -> ÆĞÆ®·Ñ ¼öÇà
+        // 1. í”Œë ˆì´ì–´ë¥¼ ê°ì§€í•˜ì§€ ëª»í•œ ê²½ìš° -> íŒ¨íŠ¸ë¡¤ ìˆ˜í–‰
         if (!CanSeePlayer())
         {
             attackTimer = 0f;
@@ -52,7 +56,7 @@ public class AttackPlayer : MonoBehaviour
             return;
         }
 
-        // 2. ÇÃ·¹ÀÌ¾î °¨Áö ¼º°ø -> °ø°İ(µ¹Áø) ¼öÇà
+        // 2. í”Œë ˆì´ì–´ ê°ì§€ ì„±ê³µ -> ê³µê²©(ëŒì§„) ìˆ˜í–‰
         AttackPattern();
     }
 
@@ -61,7 +65,7 @@ public class AttackPlayer : MonoBehaviour
         float leftLimit = startPosition.x - patrolDistance;
         float rightLimit = startPosition.x + patrolDistance;
 
-        // ÀÌµ¿ ¹æÇâ¿¡ µû¸¥ ½ºÇÁ¶óÀÌÆ® ¹İÀü ¹× ÀÌµ¿ Ã³¸®
+        // ì´ë™ ë°©í–¥ì— ë”°ë¥¸ ìŠ¤í”„ë¼ì´íŠ¸ ë°˜ì „ ë° ì´ë™ ì²˜ë¦¬
         if (movingRight)
         {
             sr.flipX = true;
@@ -88,18 +92,18 @@ public class AttackPlayer : MonoBehaviour
     {
         Vector2 direction = (player.position - transform.position).normalized;
 
-        // ½Ã¼± ¹æÇâ ÀüÈ¯
+        // ì‹œì„  ë°©í–¥ ì „í™˜
         if (direction.x < 0) sr.flipX = false;
         else if (direction.x > 0) sr.flipX = true;
 
         attackTimer += Time.fixedDeltaTime;
 
-        // ´ë±â ½Ã°£ÀÌ Áö³ª¸é ÇÃ·¹ÀÌ¾î ÂÊÀ¸·Î ÀÌµ¿
+        // ëŒ€ê¸° ì‹œê°„ì´ ì§€ë‚˜ë©´ í”Œë ˆì´ì–´ ìª½ìœ¼ë¡œ ì´ë™
         if (attackTimer >= attackInterval)
         {
             rb.linearVelocity = new Vector2(direction.x * moveSpeed, rb.linearVelocity.y);
 
-            // 3ÃÊ ÈÄ ÀÌµ¿ ¸ØÃß°í Å¸ÀÌ¸Ó ¸®¼Â
+            // 3ì´ˆ í›„ ì´ë™ ë©ˆì¶”ê³  íƒ€ì´ë¨¸ ë¦¬ì…‹
             if (attackTimer >= 3f)
             {
                 rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
@@ -119,16 +123,16 @@ public class AttackPlayer : MonoBehaviour
 
         float distance = toPlayer.magnitude;
 
-        // 1. °Å¸® Ã¼Å©
+        // 1. ê±°ë¦¬ ì²´í¬
         if (distance > detectRadius) return false;
 
-        // 2. ½Ã¾ß°¢ Ã¼Å© (sr.flipX ±âÁØ)
+        // 2. ì‹œì•¼ê° ì²´í¬ (sr.flipX ê¸°ì¤€)
         Vector2 forward = sr.flipX ? Vector2.right : Vector2.left;
         float angle = Vector2.Angle(forward, toPlayer);
 
         if (angle > fovAngle * 0.5f) return false;
 
-        // 3. Àå¾Ö¹° ·¹ÀÌÄ³½ºÆ®
+        // 3. ì¥ì• ë¬¼ ë ˆì´ìºìŠ¤íŠ¸
         RaycastHit2D block = Physics2D.Raycast(origin + toPlayer.normalized * 0.1f, toPlayer.normalized, distance, groundMask);
 
         if (block.collider != null) return false;
@@ -136,16 +140,16 @@ public class AttackPlayer : MonoBehaviour
         return true;
     }
 
-    // ¾À ºä¿¡¼­ °¨Áö ¿µ¿ª ¹× ÆĞÆ®·Ñ ¹üÀ§¸¦ ½±°Ô È®ÀÎ
+    // ì”¬ ë·°ì—ì„œ ê°ì§€ ì˜ì—­ ë° íŒ¨íŠ¸ë¡¤ ë²”ìœ„ë¥¼ ì‰½ê²Œ í™•ì¸
     private void OnDrawGizmosSelected()
     {
-        // ÆĞÆ®·Ñ ¹üÀ§ ½Ã°¢È­ (Ã»·Ï»ö)
+        // íŒ¨íŠ¸ë¡¤ ë²”ìœ„ ì‹œê°í™” (ì²­ë¡ìƒ‰)
         Vector3 startPos = Application.isPlaying ? (Vector3)startPosition : transform.position;
         Gizmos.color = Color.cyan;
         Gizmos.DrawLine(new Vector3(startPos.x - patrolDistance, startPos.y, startPos.z),
                         new Vector3(startPos.x + patrolDistance, startPos.y, startPos.z));
 
-        // °¨Áö ¿ø ½Ã°¢È­ (»¡°£»ö)
+        // ê°ì§€ ì› ì‹œê°í™” (ë¹¨ê°„ìƒ‰)
         if (SensorPoint != null)
         {
             Gizmos.color = Color.red;

@@ -239,6 +239,9 @@ TextureImporter:
   - first:
       213: 4891055287112509348
     second: Soul vessels - atlas0 #00000281_78
+  - first:
+      213: 7182930485710293841
+    second: SoulFace
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -874,6 +877,28 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
+    - serializedVersion: 2
+      name: SoulFace
+      rect:
+        serializedVersion: 2
+        x: 7
+        y: 164
+        width: 119
+        height: 118
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4f8a91c2d3e456780800000000000000
+      internalID: 7182930485710293841
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     customData: 
     physicsShape: []
@@ -912,6 +937,7 @@ TextureImporter:
       F3: -9065834727610807381
       Full: 43817631412247706
       "F\u3139": -3826703349716643440
+      SoulFace: 7182930485710293841
       Soul vessels - atlas0 #00000281_24: -4940330597802111139
       Soul vessels - atlas0 #00000281_25: -696239178967831740
       Soul vessels - atlas0 #00000281_26: -6301082700788775326

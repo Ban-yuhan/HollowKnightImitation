@@ -3,43 +3,44 @@ using UnityEngine;
 public class MaseAttackController : MonoBehaviour
 {
     [SerializeField] private GameObject JumpAttack;
+    [SerializeField] private float JumpAttackDuration = 0.2f;
 
     private bool isJumpAttackActive;
-    private float JumpAttackTimer;
-    private float JumpAttackDuration = 0.2f;
-
+    private float jumpAttackTimer;
 
     private void Start()
     {
         isJumpAttackActive = false;
-        JumpAttackTimer = 0;
+        jumpAttackTimer = 0f;
     }
-
 
     private void Update()
     {
-        if (isJumpAttackActive)
-        {
-            JumpAttackTimer += Time.deltaTime;
+        if (!isJumpAttackActive) return;
 
-            if (JumpAttackTimer >= JumpAttackDuration)
-            {
-                InActiveJumpAttackHitBox();
-            }
+        jumpAttackTimer += Time.deltaTime;
+        if (jumpAttackTimer >= JumpAttackDuration)
+        {
+            InActiveJumpAttackHitBox();
         }
     }
 
-
     public void ActiveJumpAttackHitBox()
     {
+        if (JumpAttack == null) return;
+
+        jumpAttackTimer = 0f;
         JumpAttack.SetActive(true);
         isJumpAttackActive = true;
     }
 
     private void InActiveJumpAttackHitBox()
     {
-        JumpAttack.SetActive(false);
+        if (JumpAttack != null)
+        {
+            JumpAttack.SetActive(false);
+        }
         isJumpAttackActive = false;
+        jumpAttackTimer = 0f;
     }
 }
-

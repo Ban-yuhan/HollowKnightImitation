@@ -2,206 +2,205 @@ using UnityEngine;
 
 public class PlayerAnimator : MonoBehaviour
 {
-    [SerializeField]
-    private Animator animator;
+    [SerializeField] private Animator animator;
+    [SerializeField] private Rigidbody2D rb;
+    [SerializeField] private PlayerMovement movement;
 
-    [SerializeField]
-    private Rigidbody2D rb;
+    [Header("애니메이터 파라미터 이름")]
+    [SerializeField] private string paramMoveSpeed = "Speed";
+    [SerializeField] private string paramJumping = "Jumping";
+    [SerializeField] private string paramFalling = "Falling";
+    [SerializeField] private string paramAttack1 = "Attack1";
+    [SerializeField] private string paramAttack2 = "Attack2";
+    [SerializeField] private string paramUpAttack = "UpAttack";
+    [SerializeField] private string paramisAttacking = "isAttacking";
+    [SerializeField] private string paramUpAttacking = "UpAttacking";
 
-    [SerializeField]
-    private PlayerMovement movement;
+    [Header("공격 및 상태")]
+    [SerializeField] private bool isAttacking = false;
+    [SerializeField] private bool Jumping = false;
+    [SerializeField] private bool Falling = false;
+    [SerializeField] private float AttackCooldown = 0.3f;
+    [SerializeField] private bool isUpAttacking = false;
 
-    [SerializeField]
-    private string paramMoveSpeed = "Speed";
+    [Header("참조 및 사운드")]
+    [SerializeField] private PlayerSkill skill;
+    [SerializeField] private AudioSource attackAudioSource;
+    [SerializeField] private AudioClip attackSound;
 
-    [SerializeField]
-    private string paramJumping = "Jumping";
-
-    [SerializeField]
-    private string paramFalling = "Falling";
-
-    [SerializeField]
-    private string paramAttack1 = "Attack1";
-
-    [SerializeField]
-    private string paramAttack2 = "Attack2";
-
-    [SerializeField]
-    private string paramUpAttack = "UpAttack";
-
-    [SerializeField]
-    private string paramisAttacking = "isAttacking";
-
-    [SerializeField]
-    private string paramUpAttacking = "UpAttacking";
-
-    [SerializeField]
-    private bool isAttacking = false;
-
-    private int[] AtackLR = { 0, 1 };
+    private readonly KeyCode attackKey = KeyCode.X;
     private int attackIndex = 0;
-
-    [SerializeField]
-    private bool Jumping = false;
-
-    [SerializeField]
-    private bool Falling = false;
-
-
-    private KeyCode AttackKey = KeyCode.X;
-
-    [SerializeField]
-    private float AttackCooldown = 0.5f;
-
-    private float lastAttackTime = 0f;
-
+    private float lastAttackTime = -10f;
     private bool canAttack = true;
 
-    [SerializeField]
-    private bool isUpAttacking = false;
+    private int hashMoveSpeed;
+    private int hashJumping;
+    private int hashFalling;
+    private int hashAttack1;
+    private int hashAttack2;
+    private int hashUpAttack;
+    private int hashIsAttacking;
+    private int hashUpAttacking;
 
-    [SerializeField]
-    private PlayerSkill skill;
-
-    [SerializeField]
-    private AudioSource attackAudioSource;
-
-    [SerializeField]
-    private AudioClip attackSound;
-
+    private PlayerHealth playerHealth;
 
     private void Awake()
     {
-        if( animator == null)
-        {
-            animator = GetComponent<Animator>();
-        }
+        if (animator == null) animator = GetComponent<Animator>();
+        if (rb == null) rb = GetComponent<Rigidbody2D>();
+        if (movement == null) movement = GetComponent<PlayerMovement>();
+        if (skill == null) skill = GetComponent<PlayerSkill>();
+        playerHealth = GetComponent<PlayerHealth>();
 
-        if( rb == null)
-        {
-            rb = GetComponent<Rigidbody2D>();
-        }
-
-        if(movement == null)
-        {
-            movement = GetComponent<PlayerMovement>();
-        }   
-
-        if( skill == null)
-        {
-            skill = GetComponent<PlayerSkill>();
-        }
+        CacheParameterHashes();
     }
 
+    private void CacheParameterHashes()
+    {
+        hashMoveSpeed = Animator.StringToHash(paramMoveSpeed);
+        hashJumping = Animator.StringToHash(paramJumping);
+        hashFalling = Animator.StringToHash(paramFalling);
+        hashAttack1 = Animator.StringToHash(paramAttack1);
+        hashAttack2 = Animator.StringToHash(paramAttack2);
+        hashUpAttack = Animator.StringToHash(paramUpAttack);
+        hashIsAttacking = Animator.StringToHash(paramisAttacking);
+        hashUpAttacking = Animator.StringToHash(paramUpAttacking);
+    }
 
     private void Update()
     {
-        if(Time.time - lastAttackTime < AttackCooldown)
+        if (playerHealth != null && !playerHealth.GetisAlive())
+        {
+            ResetAttackStates();
+            ApplyAnimatorParams(0f, false, false);
+            return;
+        }
+
+        float elapsedSinceAttack = Time.time - lastAttackTime;
+        if (elapsedSinceAttack < AttackCooldown)
         {
             canAttack = false;
         }
         else
         {
-            movement.isDownAttack = false;
-            movement.HitSucess = false;
+            if (movement != null)
+            {
+                movement.isDownAttack = false;
+                movement.HitSucess = false;
+            }
             canAttack = true;
         }
 
-        Vector2 v = rb != null ? rb.linearVelocity : Vector2.zero;
-
-        float speedX = v.x;
-
-        float speedXAbs = Mathf.Abs(v.x);
-
-        float speedY = v.y;
-
-        if(v.y > 0.1f)
+        // 애니메이션 이벤트가 대시/피격 인터럽트로 누락되었을 때 상태 고착 방지
+        if ((isAttacking || isUpAttacking) && elapsedSinceAttack > Mathf.Max(AttackCooldown, 0.35f))
         {
-            Jumping = true;
+            ResetAttackStates();
+        }
+
+        bool grounded = movement != null && movement.GetIsGrounded();
+        Vector2 velocity = rb != null ? rb.linearVelocity : Vector2.zero;
+
+        float horizontalSpeed = grounded ? Mathf.Abs(velocity.x) : 0f;
+        Jumping = !grounded && velocity.y > 0.15f;
+        Falling = !grounded && !Jumping && velocity.y <= -0.15f;
+
+        ApplyAnimatorParams(horizontalSpeed, Jumping, Falling);
+
+        if (Input.GetKeyDown(attackKey) && canAttack && CanTriggerAttack())
+        {
+            TriggerAttack();
+        }
+    }
+
+    private bool CanTriggerAttack()
+    {
+        if (skill == null) return true;
+        return !skill.isDash && !skill.isChargingSoul && !skill.isFallAttacking && !skill.isCryDashing && !skill.isChargingCryDash;
+    }
+
+    private void TriggerAttack()
+    {
+        isAttacking = true;
+        lastAttackTime = Time.time;
+
+        if (animator != null)
+        {
+            animator.SetBool(hashIsAttacking, true);
+        }
+
+        if (attackAudioSource != null && attackSound != null)
+        {
+            attackAudioSource.PlayOneShot(attackSound);
+        }
+
+        if (Input.GetKey(KeyCode.UpArrow))
+        {
+            isUpAttacking = true;
+            if (animator != null)
+            {
+                animator.SetBool(hashUpAttacking, true);
+                animator.SetTrigger(hashUpAttack);
+            }
         }
         else
         {
-            Jumping = false;
-        }
-        
-
-        if(v.y <= -0.2f && movement.GetIsGrounded() == false)
-        {
-            Falling = true;
-        }
-        else
-        {
-            Falling = false;
-        }
-
-        ApplyAnimatorParams(speedXAbs, speedY, Jumping, Falling);
-
-        if (Input.GetKeyDown(AttackKey) && canAttack)
-        {
-            if (skill.isDash)
+            isUpAttacking = false;
+            if (animator != null)
             {
-                return;
-            }
-
-            isAttacking = true;
-            lastAttackTime = Time.time;
-
-            animator.SetBool(paramisAttacking, isAttacking);
-
-            if(attackAudioSource != null && attackSound != null)
-            {
-                attackAudioSource.PlayOneShot(attackSound);
-            }
-
-            if (Input.GetKey(KeyCode.UpArrow))
-            {
-                isUpAttacking = true;
-                animator.SetBool(paramUpAttacking, isUpAttacking);
-                animator.SetTrigger(paramUpAttack);
-            }
-            else
-            {
+                animator.SetBool(hashUpAttacking, false);
                 if (attackIndex == 0)
                 {
-                    animator.SetTrigger(paramAttack1);
+                    animator.SetTrigger(hashAttack1);
                     attackIndex = 1;
                 }
                 else
                 {
-                    animator.SetTrigger(paramAttack2);
+                    animator.SetTrigger(hashAttack2);
                     attackIndex = 0;
                 }
             }
         }
     }
 
-
-    private void ApplyAnimatorParams(float speedAbs, float verticalSpeed, bool Jumping, bool Falling)
+    private void ApplyAnimatorParams(float speedAbs, bool isJumping, bool isFalling)
     {
-        if (animator == null)
-        {
-            return;
-        }
+        if (animator == null) return;
 
-        animator.SetFloat(paramMoveSpeed, speedAbs);
-        animator.SetBool(paramJumping, Jumping);
-        animator.SetBool(paramFalling, Falling);
+        animator.SetFloat(hashMoveSpeed, speedAbs);
+        animator.SetBool(hashJumping, isJumping);
+        animator.SetBool(hashFalling, isFalling);
     }
 
-    void OnAttackEnd()
+    private void ResetAttackStates()
     {
         isAttacking = false;
-        animator.SetBool(paramisAttacking, isAttacking);
+        isUpAttacking = false;
+        if (animator != null)
+        {
+            animator.SetBool(hashIsAttacking, false);
+            animator.SetBool(hashUpAttacking, false);
+        }
     }
 
-    public bool GetIsUpAttacking()
+    // Animation Event
+    private void OnAttackEnd()
     {
-        return isUpAttacking;
+        isAttacking = false;
+        if (animator != null)
+        {
+            animator.SetBool(hashIsAttacking, false);
+        }
     }
 
-    void SetIsUpAttackingFalse()
+    public bool GetIsUpAttacking() => isUpAttacking;
+
+    // Animation Event
+    private void SetIsUpAttackingFalse()
     {
         isUpAttacking = false;
-        animator.SetBool(paramUpAttacking, isUpAttacking);
+        if (animator != null)
+        {
+            animator.SetBool(hashUpAttacking, false);
+        }
     }
 }

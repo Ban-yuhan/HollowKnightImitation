@@ -1,38 +1,41 @@
-using UnityEngine;
+using System;
 using System.Collections;
+using UnityEngine;
 
 public class PlayerHealth : MonoBehaviour, IDamageable
 {
-    [Header("UI ¿¬µ¿")]
+    [Header("UI ì—°ë™")]
     [SerializeField] private HealthUI healthUI;
 
-    [Header("Ã¼·Â ¼³Á¤")]
+    [Header("ì²´ë ¥ ì„¤ì •")]
     [SerializeField] private int maxHealth = 5;
     [SerializeField] private int currentHealth;
 
-    // ¡Ú ¾À ÀüÈ¯ ÈÄ¿¡µµ Ã¼·ÂÀ» À¯ÁöÇÏ±â À§ÇÑ static º¯¼ö
     private static int savedHealth = -1;
 
     [SerializeField] private PlayerSkill skill;
     [SerializeField] private PlayerMovement movement;
 
-    [Header("¹«Àû ¹× ÇÇ°İ ¿¬Ãâ ¼³Á¤")]
+    [Header("ë¬´ì  ë° í”¼ê²© ì—°ì¶œ ì„¤ì •")]
     [SerializeField] private float invulnerabilityDuration = 1.5f;
-    [SerializeField] private float flashInterval = 0.1f;
+    [SerializeField] private float flashInterval = 0.09f;
     [SerializeField] private SpriteRenderer spriteRenderer;
 
-    [Header("¸®ÅÏ È÷Æ®¹Ú½º / °¡½Ã ¸®½ºÆù ¼³Á¤")]
+    [Header("ë¦¬í„´ íˆíŠ¸ë°•ìŠ¤ / ê°€ì‹œ ë¦¬ìŠ¤í° ì„¤ì •")]
     [SerializeField] private string returnTag = "ReturnHitBox";
     [SerializeField] private string thornTag = "ReturnThorn";
     [SerializeField] private int hazardDamage = 1;
     [SerializeField] private float respawnFreezeDuration = 0.5f;
 
-    [Header("»ç¸Á ¹× °ÔÀÓ¿À¹ö ¼³Á¤")]
+    [Header("ì‚¬ë§ ë° ê²Œì„ì˜¤ë²„ ì„¤ì •")]
     [SerializeField] private string gameOverSceneName = "GameOver";
-    [SerializeField] private float gameOverDelay = 1.0f; // »ç¸Á ¿¬Ãâ ´ë±â½Ã°£
+    [SerializeField] private float gameOverDelay = 1.0f;
+
+    public event Action<int, int> OnHealthChanged;
 
     private Vector3 lastGroundedPosition;
     private Rigidbody2D rb;
+    private CameraFollow2D cameraFollow;
 
     private bool isAlive = true;
     public bool isInvulnerable = false;
@@ -46,7 +49,8 @@ public class PlayerHealth : MonoBehaviour, IDamageable
         }
         else
         {
-            currentHealth = savedHealth;
+            currentHealth = Mathf.Clamp(savedHealth, 1, maxHealth);
+            savedHealth = currentHealth;
         }
 
         isAlive = true;
@@ -59,7 +63,13 @@ public class PlayerHealth : MonoBehaviour, IDamageable
         if (skill == null) skill = GetComponent<PlayerSkill>();
         rb = GetComponent<Rigidbody2D>();
 
+        if (Camera.main != null)
+        {
+            cameraFollow = Camera.main.GetComponent<CameraFollow2D>();
+        }
+
         lastGroundedPosition = transform.position;
+        UpdateHPUI();
     }
 
     private void Update()
@@ -70,33 +80,25 @@ public class PlayerHealth : MonoBehaviour, IDamageable
         }
     }
 
-    #region Ã¼·Â UI ¾÷µ¥ÀÌÆ®
-
     public void UpdateHPUI()
     {
-        if (healthUI == null) healthUI = GameObject.FindAnyObjectByType<HealthUI>();
-
+        if (healthUI == null) healthUI = FindAnyObjectByType<HealthUI>();
         if (healthUI != null)
         {
             healthUI.UpdateHealthUI(currentHealth);
         }
+
+        OnHealthChanged?.Invoke(currentHealth, maxHealth);
     }
-
-    #endregion
-
-    #region Ã¼·Â È¸º¹ (Æ÷Ä¿½º ½ºÅ³ ¿¬µ¿)
 
     public void Heal(int amount)
     {
-        if (!isAlive) return;
+        if (!isAlive || amount <= 0) return;
 
         currentHealth = Mathf.Min(currentHealth + amount, maxHealth);
         savedHealth = currentHealth;
         UpdateHPUI();
-        Debug.Log($"Ã¼·Â È¸º¹µÊ! ÇöÀç Ã¼·Â: {currentHealth}/{maxHealth}");
     }
-
-    #endregion
 
     private void OnTriggerEnter2D(Collider2D collision)
     {
@@ -116,7 +118,10 @@ public class PlayerHealth : MonoBehaviour, IDamageable
 
     private void RespawnAtLastSafePoint()
     {
+        if (!isAlive) return;
+
         TakeDamage(hazardDamage);
+        if (!isAlive) return;
 
         if (rb != null) rb.linearVelocity = Vector2.zero;
         transform.position = lastGroundedPosition;
@@ -136,15 +141,17 @@ public class PlayerHealth : MonoBehaviour, IDamageable
 
     public void TakeDamage(int damage)
     {
-        if (isInvulnerable || !isAlive) return;
+        if (isInvulnerable || !isAlive || damage <= 0) return;
 
-        currentHealth -= damage;
+        currentHealth = Mathf.Max(0, currentHealth - damage);
         savedHealth = currentHealth;
         UpdateHPUI();
 
-        if (skill != null && skill.isCryDashing)
+        cameraFollow?.TriggerShake(0.16f, 0.16f);
+
+        if (skill != null)
         {
-            skill.isCryDashing = false;
+            skill.CancelChannelingOnHit();
         }
 
         if (currentHealth <= 0)
@@ -161,14 +168,15 @@ public class PlayerHealth : MonoBehaviour, IDamageable
     {
         isInvulnerable = true;
         float timer = 0f;
-        bool isBlack = false;
+        bool dimmed = false;
+        Color dimColor = new Color(0.25f, 0.25f, 0.3f, 0.55f);
 
         while (timer < invulnerabilityDuration)
         {
             if (spriteRenderer != null)
             {
-                spriteRenderer.color = isBlack ? Color.white : Color.black;
-                isBlack = !isBlack;
+                spriteRenderer.color = dimmed ? Color.white : dimColor;
+                dimmed = !dimmed;
             }
 
             yield return new WaitForSeconds(flashInterval);
@@ -184,53 +192,29 @@ public class PlayerHealth : MonoBehaviour, IDamageable
         if (!isAlive) return;
         isAlive = false;
 
-        Debug.Log("ÇÃ·¹ÀÌ¾î »ç¸Á! °ÔÀÓ ¿À¹ö Ã³¸® ½ÃÀÛ");
-
-        // °ÔÀÓ ¿À¹ö ÈÄ ¸®½ºÆùÀ» À§ÇØ ÀúÀå Ã¼·Â ¸®¼Â
         savedHealth = maxHealth;
 
-        // 1. ÀÌµ¿ ÄÄÆ÷³ÍÆ® ²¨ÁÖ±â
         if (movement != null) movement.enabled = false;
-
-        // 2. ½ºÅ³ ÄÄÆ÷³ÍÆ® ²¨ÁÖ±â (°ø°İÀÌ ½ºÅ³ ³»ºÎ¿¡ ÀÖ´Ù¸é Â÷´ÜµÊ)
         if (skill != null) skill.enabled = false;
 
-        // 3. º°µµÀÇ °ø°İ ½ºÅ©¸³Æ®°¡ ÇÃ·¹ÀÌ¾î¿¡ ºÙ¾î ÀÖ´Ù¸é ±×°Íµµ ²¨ÁÖ±â (ÇÊ¿ä ½Ã Å¸ÀÔ¸í º¯°æ)
         MonoBehaviour attackScript = GetComponent("PlayerAttack") as MonoBehaviour;
         if (attackScript != null) attackScript.enabled = false;
 
-        // 4. ¹°¸® ÀÌµ¿ ¸ØÃß±â
         if (rb != null) rb.linearVelocity = Vector2.zero;
 
-        // 5. ¾À ÀÌµ¿ ÄÚ·çÆ¾ ½ÇÇà
         StartCoroutine(GameOverRoutine());
     }
 
     private IEnumerator GameOverRoutine()
     {
-        // »ç¸Á È¿°úÀ½À» µè°Å³ª ¸ğ¼ÇÀ» º¼ ¼ö ÀÖµµ·Ï Àá½Ã ´ë±â
         yield return new WaitForSeconds(gameOverDelay);
 
-        Debug.Log("FadeManager Å½»ö ¹× ¾À ÀüÈ¯ ½Ãµµ...");
-
-        // ¾À ³»ÀÇ FadeManager °Ë»ö
-        FadeManager fadeManager = GameObject.FindAnyObjectByType<FadeManager>();
-
-        if (fadeManager != null)
+        if (FadeManager.Instance != null)
         {
-            // °¡Áö°í °è½Å FadeManager¿¡ ¾î¶² ÀüÈ¯ ÇÔ¼ö°¡ ÀÖ´ÂÁö ¸ğ¸£¹Ç·Î, ´ëÇ¥ÀûÀÎ ¸Ş½ÃÁö¸¦ Àü¼ÛÇÕ´Ï´Ù.
-            fadeManager.SendMessage("FadeOutToScene", gameOverSceneName, SendMessageOptions.DontRequireReceiver);
-            fadeManager.SendMessage("FadeToScene", gameOverSceneName, SendMessageOptions.DontRequireReceiver);
-            fadeManager.SendMessage("LoadScene", gameOverSceneName, SendMessageOptions.DontRequireReceiver);
-            fadeManager.SendMessage("ChangeScene", gameOverSceneName, SendMessageOptions.DontRequireReceiver);
-
-            // È¤½Ã FadeManager ÇÔ¼ö¸íÀÌ À§¿Í ´Ù¸¦ °ÍÀ» ´ëºñÇØ 1.5ÃÊ ÈÄ¿¡µµ ¾ÀÀÌ ¾È ¹Ù²î¸é °­Á¦ ÀüÈ¯
-            yield return new WaitForSeconds(1.5f);
-            UnityEngine.SceneManagement.SceneManager.LoadScene(gameOverSceneName);
+            FadeManager.Instance.LoadSceneWithFade(gameOverSceneName);
         }
         else
         {
-            Debug.LogWarning("FadeManager¸¦ Ã£À» ¼ö ¾ø¾î ÀÏ¹İ SceneManager·Î Á÷Á¢ ÀüÈ¯ÇÕ´Ï´Ù.");
             UnityEngine.SceneManagement.SceneManager.LoadScene(gameOverSceneName);
         }
     }

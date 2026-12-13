@@ -2,39 +2,43 @@ using UnityEngine;
 
 public class BossTrigger : MonoBehaviour
 {
+    [SerializeField] private DoorLock doorLock;
+    [SerializeField] private BossPattern bossPattern;
 
     private bool isTriggered = false;
 
     private void OnTriggerEnter2D(Collider2D collision)
     {
-        if(isTriggered)
+        if (isTriggered || !collision.CompareTag("Player"))
         {
             return;
         }
 
-        if(collision.CompareTag("Player"))
+        if (Camera.main != null && Camera.main.TryGetComponent<CameraFollow2D>(out CameraFollow2D cameraFollow))
         {
-            CameraFollow2D cameraFollow = Camera.main.GetComponent<CameraFollow2D>();
-            if (cameraFollow != null)
-            {
-                cameraFollow.SetisInBossRoom(true);
-            }
-
-            DoorLock doorLock = GameObject.Find("DoorLock").GetComponent<DoorLock>();
-
-            if(doorLock != null)
-            {
-                doorLock.GateDown();
-            }
-
-            BossPattern bossPattern = GameObject.Find("Boss").GetComponent<BossPattern>();
-            if (bossPattern != null)
-            {
-                bossPattern.ActivateBoss();
-            }
-
-            isTriggered = true;
+            cameraFollow.SetisInBossRoom(true);
         }
 
+        if (doorLock == null)
+        {
+            GameObject doorObj = GameObject.Find("DoorLock");
+            doorLock = doorObj != null ? doorObj.GetComponent<DoorLock>() : FindAnyObjectByType<DoorLock>();
+        }
+        if (doorLock != null)
+        {
+            doorLock.GateDown();
+        }
+
+        if (bossPattern == null)
+        {
+            GameObject bossObj = GameObject.Find("Boss");
+            bossPattern = bossObj != null ? bossObj.GetComponent<BossPattern>() : FindAnyObjectByType<BossPattern>();
+        }
+        if (bossPattern != null)
+        {
+            bossPattern.ActivateBoss();
+        }
+
+        isTriggered = true;
     }
 }

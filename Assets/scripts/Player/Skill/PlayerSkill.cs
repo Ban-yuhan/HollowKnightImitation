@@ -1,20 +1,20 @@
+using System;
 using UnityEngine;
 
 public class PlayerSkill : MonoBehaviour
 {
-    [Header("º“øÔ UI ¬¸¡∂")]
+    [Header("ÏÜåÏö∏ UI Ï∞∏Ï°∞")]
     [SerializeField] private SoulUI soulUI;
 
-    [Header("º“øÔ Ω√Ω∫≈€")]
+    [Header("ÏÜåÏö∏ ÏãúÏä§ÌÖú")]
     [SerializeField] private int maxSoul = 12;
     [SerializeField] private int currentSoul = 12;
     [SerializeField] private int skillSoulCost = 4;
     [SerializeField] private bool InfiniteSoulStack = false;
 
-    // °⁄ æ¿ ¿Ãµø »ƒø°µµ º“øÔ ∞™¿ª ∫∏¡∏«œ±‚ ¿ß«— static µ•¿Ã≈Õ
     private static int savedSoul = -1;
 
-    [Header("Ω∫≈≥ «ÿ±› ø©∫Œ")]
+    [Header("Ïä§ÌÇ¨ Ìï¥Í∏à Ïó¨Î∂Ä")]
     [SerializeField] private bool UnlockSpinSlash;
     [SerializeField] private bool UnlockDashAttack;
     [SerializeField] private bool UnlockChargeAttack;
@@ -27,7 +27,7 @@ public class PlayerSkill : MonoBehaviour
     [SerializeField] private bool UnlockDoubleJump;
     [SerializeField] private bool UnlockCrystalDash = false;
 
-    [Header("ƒƒ∆˜≥Õ∆Æ π◊ ∆Æ∑£Ω∫∆˚")]
+    [Header("Ïª¥Ìè¨ÎÑåÌä∏ Î∞è Ìä∏ÎûúÏä§Ìèº")]
     [SerializeField] private PlayerMovement movement;
     [SerializeField] private Rigidbody2D rb;
     [SerializeField] private SpriteRenderer sr;
@@ -43,7 +43,7 @@ public class PlayerSkill : MonoBehaviour
 
     [SerializeField] private GameObject SpinSlashPrefab;
 
-    [Header("¥ÎΩ√ º≥¡§")]
+    [Header("ÎåÄÏãú ÏÑ§Ï†ï")]
     [SerializeField] private float DashSpeed = 10.0f;
     [SerializeField] private KeyCode DashKey = KeyCode.C;
     public bool isDash = false;
@@ -51,7 +51,7 @@ public class PlayerSkill : MonoBehaviour
     [SerializeField] private bool CanDash;
     private float DashTimer = 0f;
 
-    [Header("Ω∫∆Á / ∆Øºˆ±‚ º≥¡§")]
+    [Header("Ïä§Ìé† / ÌäπÏàòÍ∏∞ ÏÑ§Ï†ï")]
     [SerializeField] private GameObject FireSpiritPrefab;
     [SerializeField] private KeyCode SoulKey = KeyCode.A;
     [SerializeField] private float FireCoolDown = 0.5f;
@@ -66,16 +66,16 @@ public class PlayerSkill : MonoBehaviour
     [SerializeField] private Transform FootPoint;
     [SerializeField] private LayerMask groundMask;
 
-    [Header("∆˜ƒøΩ∫ (√º∑¬ »∏∫π) º≥¡§")]
+    [Header("Ìè¨Ïª§Ïä§ (Ï≤¥Î†• ÌöåÎ≥µ) ÏÑ§Ï†ï")]
     [SerializeField] private float SoulchargeTime = 1.5f;
     private float SoulChargeTimer = 0f;
     public bool isChargingSoul = false;
 
     [SerializeField] private GameObject SouleExplosionPrefab;
-    private float SoulExplosionTimer = 1f;
+    private float SoulExplosionTimer = -10f;
     [SerializeField] private float SoulExplosionCoolDown = 1f;
 
-    [Header("≈©∏ÆΩ∫≈ª ¥ÎΩ√")]
+    [Header("ÌÅ¨Î¶¨Ïä§ÌÉà ÎåÄÏãú")]
     [SerializeField] private float CryDashChargeTime = 2f;
     private float CryDashChargeTimer = 0f;
     [SerializeField] private float CryDashSpeed = 15f;
@@ -83,14 +83,22 @@ public class PlayerSkill : MonoBehaviour
     public bool isChargingCryDash = false;
     private float CrydashDir;
 
-    [Header("ªÁøÓµÂ")]
+    [Header("ÏÇ¨Ïö¥Îìú")]
     [SerializeField] private AudioSource skillAudioSource;
     [SerializeField] private AudioClip dashSound;
     [SerializeField] private AudioClip fireSpiritSound;
 
+    public event Action<int, int> OnSoulChanged;
+
+    private PlayerHealth playerHealth;
+
     private void Awake()
     {
-        // °⁄ ∞‘¿” √÷√  Ω√¿€ Ω√ø°¥¬ maxSoul(12)∑Œ √ ±‚»≠, æ¿ ¿Ãµø »ƒø°¥¬ ¿Ã¿¸ static º“øÔ ∞™ ∑ŒµÂ
+        if (movement == null) movement = GetComponent<PlayerMovement>();
+        if (rb == null) rb = GetComponent<Rigidbody2D>();
+        if (sr == null) sr = GetComponent<SpriteRenderer>();
+        playerHealth = GetComponent<PlayerHealth>();
+
         if (savedSoul == -1)
         {
             currentSoul = maxSoul;
@@ -98,18 +106,46 @@ public class PlayerSkill : MonoBehaviour
         }
         else
         {
-            currentSoul = savedSoul;
+            currentSoul = Mathf.Clamp(savedSoul, 0, maxSoul);
         }
+    }
+
+    private void Start()
+    {
+        UpdateSoulUI();
     }
 
     public int GetCurrentSoul() => currentSoul;
     public int GetMaxSoul() => maxSoul;
+    public int GetSkillSoulCost() => skillSoulCost;
+    public float GetFocusChargeProgress() => isChargingSoul && SoulchargeTime > 0f ? Mathf.Clamp01(SoulChargeTimer / SoulchargeTime) : 0f;
+
+    public void CancelChannelingOnHit()
+    {
+        isChargingSoul = false;
+        SoulChargeTimer = 0f;
+        isChargingCryDash = false;
+        CryDashChargeTimer = 0f;
+
+        if (isCryDashing)
+        {
+            isCryDashing = false;
+            if (rb != null) rb.gravityScale = 1f;
+        }
+    }
 
     private void Update()
     {
-        RaycastHit2D hit = Physics2D.Raycast(FootPoint.position, Vector2.down, 100f, groundMask);
+        if (playerHealth != null && !playerHealth.GetisAlive()) return;
 
-        IsChargedSoul();
+        float groundDistance = 100f;
+        if (FootPoint != null)
+        {
+            RaycastHit2D hit = Physics2D.Raycast(FootPoint.position, Vector2.down, 100f, groundMask);
+            if (hit.collider != null) groundDistance = hit.distance;
+        }
+
+        UpdateFocusAndFireInput();
 
         DashTimer += Time.deltaTime;
         FireTimer += Time.deltaTime;
@@ -117,27 +153,37 @@ public class PlayerSkill : MonoBehaviour
         if (DashTimer > DashCoolDown) CanDash = true;
         if (FireTimer > FireCoolDown) canFire = true;
 
-        if (Input.GetKeyDown(DashKey) && CanDash) Dash();
+        if (Input.GetKeyDown(DashKey) && CanDash && !isChargingSoul && !isChargingCryDash)
+        {
+            Dash();
+        }
 
-        if (Input.GetKey(KeyCode.DownArrow) && Input.GetKeyDown(SoulKey) && movement.GetIsGrounded() == false && hit.distance > fallAttackHight)
+        if (Input.GetKey(KeyCode.DownArrow) && Input.GetKeyDown(SoulKey) &&
+            movement != null && !movement.GetIsGrounded() && groundDistance > fallAttackHight)
         {
             FallAttack();
         }
 
-        if (Input.GetKey(KeyCode.UpArrow) && Input.GetKeyDown(SoulKey) && Time.time - SoulExplosionTimer > SoulExplosionCoolDown)
+        if (Input.GetKey(KeyCode.UpArrow) && Input.GetKeyDown(SoulKey) &&
+            Time.time - SoulExplosionTimer > SoulExplosionCoolDown)
         {
             SoulExplosion();
             SoulExplosionTimer = Time.time;
         }
 
+        UpdateCrystalDashInput();
+    }
+
+    private void UpdateCrystalDashInput()
+    {
         if (Input.GetKey(KeyCode.S) && !isCryDashing && UnlockCrystalDash)
         {
-            if (!movement.GetIsGrounded() && !movement.GetIsWallslide()) return;
+            if (movement != null && !movement.GetIsGrounded() && !movement.GetIsWallslide()) return;
 
             isChargingCryDash = true;
             CryDashChargeTimer += Time.deltaTime;
 
-            if (CryDashChargeTimer > 0.2f)
+            if (CryDashChargeTimer > 0.2f && rb != null)
             {
                 rb.linearVelocity = Vector2.zero;
                 rb.gravityScale = 0f;
@@ -146,31 +192,45 @@ public class PlayerSkill : MonoBehaviour
 
         if (Input.GetKeyUp(KeyCode.S))
         {
-            if (isChargingCryDash && CryDashChargeTimer >= CryDashChargeTime) CrystalDash();
+            if (isChargingCryDash && CryDashChargeTimer >= CryDashChargeTime)
+            {
+                CrystalDash();
+            }
+            else if (isChargingCryDash && rb != null)
+            {
+                rb.gravityScale = 1f;
+            }
 
             isChargingCryDash = false;
             CryDashChargeTimer = 0f;
         }
 
-        float dir = sr.flipX ? 1f : -1f;
-        RaycastHit2D wallHit = Physics2D.Raycast(transform.position, new Vector2(dir, 0f), 0.5f, groundMask);
-
-        if (wallHit.collider != null && isCryDashing)
+        if (isCryDashing && sr != null)
         {
-            rb.gravityScale = 1f;
-            rb.linearVelocity = Vector2.zero;
-            isCryDashing = false;
+            float dir = sr.flipX ? 1f : -1f;
+            RaycastHit2D wallHit = Physics2D.Raycast(transform.position, new Vector2(dir, 0f), 0.5f, groundMask);
+            if (wallHit.collider != null)
+            {
+                if (rb != null)
+                {
+                    rb.gravityScale = 1f;
+                    rb.linearVelocity = Vector2.zero;
+                }
+                isCryDashing = false;
+            }
         }
     }
 
     private void FixedUpdate()
     {
+        if (rb == null) return;
+
         if (isDash)
         {
-            float damping = 0.82f;
+            const float damping = 0.82f;
             Vector2 newVel = rb.linearVelocity;
             newVel.x *= damping;
-            newVel.y = 0;
+            newVel.y = 0f;
             rb.linearVelocity = newVel;
 
             if (Mathf.Abs(rb.linearVelocity.x) < 2f) isDash = false;
@@ -178,23 +238,23 @@ public class PlayerSkill : MonoBehaviour
 
         if (isFired)
         {
-            float damping = 0.82f;
+            const float damping = 0.82f;
             Vector2 newVel = rb.linearVelocity;
             newVel.x *= damping;
-            newVel.y = 0;
+            newVel.y = 0f;
             rb.linearVelocity = newVel;
 
             if (Mathf.Abs(rb.linearVelocity.x) < 1f) isFired = false;
         }
 
-        if (isFallAttacking)
+        if (isFallAttacking && movement != null && movement.GetIsGrounded())
         {
-            if (movement.GetIsGrounded())
+            if (FallAttackPrefab != null)
             {
-                GameObject FallAttack = Instantiate(FallAttackPrefab, transform.position, Quaternion.identity);
-                rb.linearVelocity = Vector2.zero;
-                isFallAttacking = false;
+                Instantiate(FallAttackPrefab, transform.position, Quaternion.identity);
             }
+            rb.linearVelocity = Vector2.zero;
+            isFallAttacking = false;
         }
 
         if (isCryDashing)
@@ -203,12 +263,14 @@ public class PlayerSkill : MonoBehaviour
         }
     }
 
-    #region º“øÔ ºˆ±ﬁ π◊ Ω∫≈≥ º“∏ √º≈©
+    #region ÏÜåÏö∏ ÏàòÍ∏â Î∞è Ïä§ÌÇ¨ ÏÜåÎ™® Ï≤¥ÌÅ¨
 
     public void AddSoul(int amount = 1)
     {
+        if (amount <= 0) return;
+
         currentSoul = Mathf.Min(currentSoul + amount, maxSoul);
-        savedSoul = currentSoul; // °⁄ º“øÔ ∫Ø∞Ê Ω√ static ∫Øºˆµµ µø±‚»≠
+        savedSoul = currentSoul;
         UpdateSoulUI();
     }
 
@@ -223,49 +285,38 @@ public class PlayerSkill : MonoBehaviour
         if (!InfiniteSoulStack)
         {
             currentSoul = Mathf.Max(0, currentSoul - cost);
-            savedSoul = currentSoul; // °⁄ º“øÔ ∫Ø∞Ê Ω√ static ∫Øºˆµµ µø±‚»≠
+            savedSoul = currentSoul;
             UpdateSoulUI();
         }
     }
 
     public void UpdateSoulUI()
     {
-        if (soulUI == null) soulUI = GameObject.FindAnyObjectByType<SoulUI>();
+        if (soulUI == null) soulUI = FindAnyObjectByType<SoulUI>();
         if (soulUI != null) soulUI.UpdateSoulUI(currentSoul);
+        OnSoulChanged?.Invoke(currentSoul, maxSoul);
     }
 
     #endregion
 
-    bool IsChargedX()
+    private void UpdateFocusAndFireInput()
     {
-        if (Input.GetKeyDown(KeyCode.X))
+        if (Input.GetKey(KeyCode.UpArrow) || Input.GetKey(KeyCode.DownArrow))
         {
-            isChargingX = true;
-            ChargeTimer = 0;
+            if (isChargingSoul)
+            {
+                isChargingSoul = false;
+                SoulChargeTimer = 0f;
+            }
+            return;
         }
 
-        if (Input.GetKey(KeyCode.X) && isChargingX)
+        if (Input.GetKeyDown(SoulKey))
         {
-            ChargeTimer += Time.deltaTime;
-            if (ChargeTimer >= ChargeThreshould) return true;
+            SoulChargeTimer = 0f;
         }
 
-        if (Input.GetKeyUp(KeyCode.X))
-        {
-            isChargingX = false;
-            ChargeTimer = 0;
-        }
-
-        return false;
-    }
-
-    void IsChargedSoul()
-    {
-        if (Input.GetKey(KeyCode.UpArrow) || Input.GetKey(KeyCode.DownArrow)) return;
-
-        if (Input.GetKeyDown(SoulKey)) SoulChargeTimer = 0;
-
-        if (Input.GetKey(SoulKey) && movement.GetIsGrounded() && UnlockFocus)
+        if (Input.GetKey(SoulKey) && movement != null && movement.GetIsGrounded() && UnlockFocus)
         {
             if (!HasEnoughSoul(skillSoulCost))
             {
@@ -275,20 +326,23 @@ public class PlayerSkill : MonoBehaviour
 
             isChargingSoul = true;
             SoulChargeTimer += Time.deltaTime;
-            rb.linearVelocity = Vector2.zero;
+            if (rb != null) rb.linearVelocity = Vector2.zero;
 
-            if (SoulChargeTimer >= SoulchargeTime) FocusHeal();
+            if (SoulChargeTimer >= SoulchargeTime)
+            {
+                FocusHeal();
+            }
         }
 
         if (Input.GetKeyUp(SoulKey))
         {
-            if (SoulChargeTimer < 0.2f && canFire)
+            if (SoulChargeTimer < 0.2f && canFire && HasEnoughSoul(skillSoulCost))
             {
-                if (HasEnoughSoul(skillSoulCost)) FireSpirit();
+                FireSpirit();
             }
 
             isChargingSoul = false;
-            SoulChargeTimer = 0;
+            SoulChargeTimer = 0f;
         }
     }
 
@@ -296,60 +350,16 @@ public class PlayerSkill : MonoBehaviour
     {
         ConsumeSoul(skillSoulCost);
 
-        PlayerHealth health = GetComponent<PlayerHealth>();
-        if (health != null) health.Heal(1);
+        if (playerHealth == null) playerHealth = GetComponent<PlayerHealth>();
+        if (playerHealth != null) playerHealth.Heal(1);
 
         SoulChargeTimer = 0f;
         isChargingSoul = false;
     }
 
-    void SpinSlash()
+    private void Dash()
     {
-        if (!UnlockSpinSlash || !HasEnoughSoul(skillSoulCost)) return;
-
-        if (IsChargedX())
-        {
-            if (WithUpArrow)
-            {
-                rb.gravityScale = 1f;
-                rb.linearVelocity = new Vector2(rb.linearVelocity.x, 0.0f);
-                rb.AddForce(new Vector2(0.0f, JumpPower), ForceMode2D.Impulse);
-
-                if (SpinSlashPrefab != null)
-                {
-                    GameObject Effect = Instantiate(SpinSlashPrefab, rb.transform.position, Quaternion.identity);
-                    Destroy(Effect, 0.08f);
-                }
-            }
-            else if (WithDownArrow)
-            {
-                GameObject Effect = Instantiate(SpinSlashPrefab, rb.transform.position, Quaternion.identity);
-                Destroy(Effect, 0.08f);
-            }
-
-            ConsumeSoul(skillSoulCost);
-        }
-    }
-
-    void DashAttack()
-    {
-        if (!UnlockDashAttack || !UnlockDash || !HasEnoughSoul(skillSoulCost)) return;
-
-        float dir = sr.flipX ? -1f : 1f;
-        rb.linearVelocity = new Vector2(dir * DashSpeed, 0f);
-
-        ConsumeSoul(skillSoulCost);
-    }
-
-    void ChargedAttack()
-    {
-        if (!UnlockChargeAttack || !HasEnoughSoul(skillSoulCost)) return;
-        ConsumeSoul(skillSoulCost);
-    }
-
-    void Dash()
-    {
-        if (!UnlockDash) return;
+        if (!UnlockDash || rb == null || sr == null) return;
 
         DashTimer = 0f;
         CanDash = false;
@@ -364,19 +374,21 @@ public class PlayerSkill : MonoBehaviour
         }
     }
 
-    void FireSpirit()
+    private void FireSpirit()
     {
-        if (!UnlockFireSpirits || !HasEnoughSoul(skillSoulCost)) return;
+        if (!UnlockFireSpirits || !HasEnoughSoul(skillSoulCost) || rb == null || sr == null) return;
 
         FireTimer = 0f;
         canFire = false;
-        if (!movement.GetIsGrounded()) isFired = true;
+        if (movement != null && !movement.GetIsGrounded()) isFired = true;
 
         float dir = sr.flipX ? 1f : -1f;
-        float PosX = rb.transform.position.x + dir * 1f;
-        Vector2 finalPos = new Vector2(PosX, rb.transform.position.y);
+        Vector2 spawnPos = new Vector2(rb.transform.position.x + dir * 1f, rb.transform.position.y);
 
-        GameObject FireSpirt = Instantiate(FireSpiritPrefab, finalPos, Quaternion.identity);
+        if (FireSpiritPrefab != null)
+        {
+            Instantiate(FireSpiritPrefab, spawnPos, Quaternion.identity);
+        }
 
         if (isFired) rb.linearVelocity = new Vector2(-dir * 8f, 0f);
 
@@ -388,9 +400,9 @@ public class PlayerSkill : MonoBehaviour
         }
     }
 
-    void FallAttack()
+    private void FallAttack()
     {
-        if (!UnlockFallAttack || !HasEnoughSoul(skillSoulCost)) return;
+        if (!UnlockFallAttack || !HasEnoughSoul(skillSoulCost) || rb == null) return;
 
         isFallAttacking = true;
         rb.linearVelocity = Vector2.zero;
@@ -399,44 +411,47 @@ public class PlayerSkill : MonoBehaviour
         ConsumeSoul(skillSoulCost);
     }
 
-    void SoulExplosion()
+    private void SoulExplosion()
     {
-        if (!UnlockExplodeAttack || !HasEnoughSoul(skillSoulCost)) return;
+        if (!UnlockExplodeAttack || !HasEnoughSoul(skillSoulCost) || rb == null) return;
 
         rb.linearVelocity = Vector2.zero;
 
-        Vector2 InstantPos = new Vector2(transform.position.x, transform.position.y + 1f);
-        GameObject SoulExplosion = Instantiate(SouleExplosionPrefab, InstantPos, Quaternion.identity);
+        if (SouleExplosionPrefab != null)
+        {
+            Vector2 spawnPos = new Vector2(transform.position.x, transform.position.y + 1f);
+            Instantiate(SouleExplosionPrefab, spawnPos, Quaternion.identity);
+        }
 
         ConsumeSoul(skillSoulCost);
     }
 
-    void CrystalDash()
+    private void CrystalDash()
     {
-        rb.gravityScale = 0f;
+        if (rb != null) rb.gravityScale = 0f;
         isChargingCryDash = false;
         isCryDashing = true;
         CryDashChargeTimer = 0f;
 
-        CrydashDir = sr.flipX ? 1f : -1f;
+        CrydashDir = (sr != null && sr.flipX) ? 1f : -1f;
 
-        if (movement.GetIsWallslide())
+        if (movement != null && movement.GetIsWallslide())
         {
-            CrydashDir *= -1;
-            sr.flipX = !sr.flipX;
+            CrydashDir *= -1f;
+            if (sr != null) sr.flipX = !sr.flipX;
         }
     }
 
     private void OnCollisionEnter2D(Collision2D collision)
     {
-        if (isCryDashing)
+        if (isCryDashing && ((1 << collision.gameObject.layer) & groundMask) != 0)
         {
-            if (((1 << collision.gameObject.layer) & groundMask) != 0)
+            if (rb != null)
             {
                 rb.gravityScale = 1f;
                 rb.linearVelocity = Vector2.zero;
-                isCryDashing = false;
             }
+            isCryDashing = false;
         }
     }
 }

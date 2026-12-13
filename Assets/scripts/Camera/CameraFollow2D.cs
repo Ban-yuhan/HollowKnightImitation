@@ -3,36 +3,50 @@ using UnityEngine;
 public class CameraFollow2D : MonoBehaviour
 {
     public Transform target;
-    public float smoothTime = 0.15f; // Lerp 속도 대신 완충 시간(초)을 사용합니다.
+    public float smoothTime = 0.15f;
+
+    [SerializeField] private Vector2 bossRoomFixedPosition = new Vector2(36.97f, 3.12f);
 
     private bool isInBossRoom = false;
-    private Vector3 velocity = Vector3.zero; // SmoothDamp 내부에서 사용할 속도 값
+    private Vector3 velocity = Vector3.zero;
+
+    private float shakeTimer = 0f;
+    private float shakeDuration = 0f;
+    private float shakeMagnitude = 0f;
 
     private void LateUpdate()
     {
         if (target == null) return;
 
-        Vector3 targetPosition;
+        Vector3 targetPosition = !isInBossRoom
+            ? new Vector3(target.position.x, target.position.y, transform.position.z)
+            : new Vector3(bossRoomFixedPosition.x, bossRoomFixedPosition.y, transform.position.z);
 
-        if (!isInBossRoom)
+        Vector3 basePosition = Vector3.SmoothDamp(transform.position, targetPosition, ref velocity, smoothTime);
+
+        if (shakeTimer > 0f)
         {
-            // 플레이어 추적 위치
-            targetPosition = new Vector3(target.position.x, target.position.y, transform.position.z);
-        }
-        else
-        {
-            // 보스룸 고정 위치
-            targetPosition = new Vector3(36.97f, 3.12f, transform.position.z);
+            shakeTimer -= Time.unscaledDeltaTime;
+            float decay = shakeDuration > 0f ? Mathf.Clamp01(shakeTimer / shakeDuration) : 0f;
+            Vector2 offset = Random.insideUnitCircle * (shakeMagnitude * decay);
+            basePosition.x += offset.x;
+            basePosition.y += offset.y;
         }
 
-        // Vector3.Lerp 대신 SmoothDamp를 사용해 물리 이동 떨림을 완전 해소
-        transform.position = Vector3.SmoothDamp(transform.position, targetPosition, ref velocity, smoothTime);
+        transform.position = basePosition;
     }
 
-    public bool GetisInBossRoom()
+    public void TriggerShake(float duration = 0.15f, float magnitude = 0.18f)
     {
-        return isInBossRoom;
+        if (magnitude >= shakeMagnitude || shakeTimer <= 0f)
+        {
+            shakeDuration = Mathf.Max(0.01f, duration);
+            shakeTimer = shakeDuration;
+            shakeMagnitude = magnitude;
+        }
     }
+
+    public bool GetisInBossRoom() => isInBossRoom;
 
     public void SetisInBossRoom(bool value)
     {

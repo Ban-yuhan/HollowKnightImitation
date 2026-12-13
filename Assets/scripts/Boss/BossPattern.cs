@@ -1,6 +1,5 @@
-using UnityEngine;
 using System.Collections;
-using System.Collections.Generic;
+using UnityEngine;
 
 public class BossPattern : MonoBehaviour
 {
@@ -11,7 +10,7 @@ public class BossPattern : MonoBehaviour
         JumpSlam,           // 2. 점프 찍기 (플레이어 전방)
         BackJumpToBigSlam,  // 3. 백점프 착지 + 큰 찍기 연계
         BigSlamToWave,      // 4. 큰 찍기 + 쇼크웨이브
-        Groggy              // 추후 구현할 그로기 상태
+        Groggy              // 그로기/사망 상태
     }
 
     private int lastPatternIndex = 0;
@@ -53,13 +52,56 @@ public class BossPattern : MonoBehaviour
     [SerializeField] private string ParamJumpAttackUp = "JumpAttackUp";
     [SerializeField] private string ParamLand = "Land";
 
+    private int hashJump;
+    private int hashJumpAttack;
+    private int hashAnticipateJump;
+    private int hashAnticipateAttack;
+    private int hashAttack;
+    private int hashJumpAttackUp;
+    private int hashLand;
+
+    private CameraFollow2D cameraFollow;
     private bool isExecuting = false;
+
+    private void Awake()
+    {
+        CacheComponents();
+        CacheAnimatorHashes();
+    }
 
     private void Start()
     {
-        if (rb == null) rb = GetComponent<Rigidbody2D>();
-
+        CacheComponents();
         StartCoroutine(FSMMainLoop());
+    }
+
+    private void CacheComponents()
+    {
+        if (rb == null) rb = GetComponent<Rigidbody2D>();
+        if (sr == null) sr = GetComponent<SpriteRenderer>();
+        if (animator == null) animator = GetComponent<Animator>();
+
+        if (Player == null)
+        {
+            GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
+            if (playerObj != null) Player = playerObj.transform;
+        }
+
+        if (cameraFollow == null && Camera.main != null)
+        {
+            cameraFollow = Camera.main.GetComponent<CameraFollow2D>();
+        }
+    }
+
+    private void CacheAnimatorHashes()
+    {
+        hashJump = Animator.StringToHash(ParamJump);
+        hashJumpAttack = Animator.StringToHash(ParamJumpAttack);
+        hashAnticipateJump = Animator.StringToHash(ParamAnticipateJump);
+        hashAnticipateAttack = Animator.StringToHash(ParamAnticipateAttack);
+        hashAttack = Animator.StringToHash(ParamAttack);
+        hashJumpAttackUp = Animator.StringToHash(ParamJumpAttackUp);
+        hashLand = Animator.StringToHash(ParamLand);
     }
 
     public void ActivateBoss()
@@ -71,6 +113,7 @@ public class BossPattern : MonoBehaviour
     {
         isAlive = false;
         isExecuting = false;
+        currentState = BossState.Groggy;
 
         StopAllCoroutines();
 
@@ -96,7 +139,6 @@ public class BossPattern : MonoBehaviour
                 if (!isAlive) break;
 
                 SelectRandomPattern();
-
                 yield return StartCoroutine(ExecuteState(currentState));
             }
 
@@ -107,7 +149,6 @@ public class BossPattern : MonoBehaviour
     private void SelectRandomPattern()
     {
         int randomVal = Random.Range(1, 5);
-
         if (randomVal == lastPatternIndex)
         {
             randomVal = (randomVal % 4) + 1;
@@ -154,164 +195,91 @@ public class BossPattern : MonoBehaviour
 
     private IEnumerator PatternRandomJump()
     {
-        animator.SetTrigger(ParamAnticipateJump);
-        yield return new WaitForSeconds(0.7f);
+        LookAtPlayer();
+        TriggerAnim(hashAnticipateJump);
+        yield return new WaitForSeconds(0.55f);
 
-        float startX = transform.position.x;
-        float targetX = Random.Range(minX, maxX);
+        float targetX = Random.Range(minX + 0.5f, maxX - 0.5f);
+        yield return StartCoroutine(ExecuteParabolicJump(targetX, JumpForce, hashJump));
 
-        float gravity = Mathf.Abs(Physics2D.gravity.y * rb.gravityScale);
-        float totalTime = (JumpForce / gravity) * 2f;
-
-        rb.linearVelocity = new Vector2(0f, JumpForce);
-        animator.SetTrigger(ParamJump);
-
-        float elapsedTime = 0f;
-
-        while (elapsedTime < totalTime)
-        {
-            elapsedTime += Time.deltaTime;
-            float progress = Mathf.Clamp01(elapsedTime / totalTime);
-
-            float currentX = Mathf.Lerp(startX, targetX, progress);
-            rb.position = new Vector2(currentX, rb.position.y);
-
-            yield return null;
-        }
-
-        float airborneTimer = 0f;
-        yield return new WaitUntil(() =>
-        {
-            airborneTimer += Time.deltaTime;
-            return airborneTimer >= 0.15f && IsGrounded() && rb.linearVelocity.y <= 0.01f;
-        });
-
-        animator.SetTrigger(ParamLand);
-
-        rb.linearVelocity = Vector2.zero;
-        ClampPosition();
+        TriggerAnim(hashLand);
+        cameraFollow?.TriggerShake(0.12f, 0.10f);
         yield return new WaitForSeconds(0.4f);
     }
 
     private IEnumerator PatternJumpSlam()
     {
-        animator.SetTrigger(ParamAnticipateJump);
-        yield return new WaitForSeconds(0.7f);
+        LookAtPlayer();
+        TriggerAnim(hashAnticipateJump);
+        yield return new WaitForSeconds(0.55f);
 
-        animator.SetTrigger(ParamJumpAttackUp);
-
-        float startX = transform.position.x;
         float offset = 2.5f;
-        float targetX = (Player.position.x > transform.position.x) ? Player.position.x - offset : Player.position.x + offset;
+        float targetX = transform.position.x;
+        if (Player != null)
+        {
+            targetX = (Player.position.x > transform.position.x)
+                ? Player.position.x - offset
+                : Player.position.x + offset;
+        }
         targetX = Mathf.Clamp(targetX, minX, maxX);
 
-        float gravity = Mathf.Abs(Physics2D.gravity.y * rb.gravityScale);
-        float totalTime = (JumpForce / gravity) * 2f;
+        yield return StartCoroutine(ExecuteParabolicJump(targetX, JumpForce, hashJumpAttackUp));
 
-        rb.linearVelocity = new Vector2(0f, JumpForce);
-
-        float elapsedTime = 0f;
-
-        while (elapsedTime < totalTime)
-        {
-            elapsedTime += Time.deltaTime;
-            float progress = Mathf.Clamp01(elapsedTime / totalTime);
-
-            float currentX = Mathf.Lerp(startX, targetX, progress);
-            rb.position = new Vector2(currentX, rb.position.y);
-
-            yield return null;
-        }
-
-        float airborneTimer = 0f;
-        yield return new WaitUntil(() =>
-        {
-            airborneTimer += Time.deltaTime;
-            return airborneTimer >= 0.15f && IsGrounded() && rb.linearVelocity.y <= 0.01f;
-        });
-
-        animator.SetTrigger(ParamJumpAttack);
-
-        rb.linearVelocity = Vector2.zero;
-        ClampPosition();
-
+        TriggerAnim(hashJumpAttack);
+        cameraFollow?.TriggerShake(0.18f, 0.20f);
         yield return new WaitForSeconds(0.7f);
     }
 
     private IEnumerator PatternBackJumpToBigSlam()
     {
-        animator.SetTrigger(ParamAnticipateJump);
-        yield return new WaitForSeconds(0.7f);
+        LookAtPlayer();
+        TriggerAnim(hashAnticipateJump);
+        yield return new WaitForSeconds(0.5f);
 
-        animator.SetTrigger(ParamJump);
-
-        float startX = transform.position.x;
         float backDir = -GetFacingDirection();
-        float backDistance = 4.0f;
+        float targetX = Mathf.Clamp(transform.position.x + (backDir * 4.0f), minX, maxX);
 
-        float targetX = Mathf.Clamp(startX + (backDir * backDistance), minX, maxX);
+        yield return StartCoroutine(ExecuteParabolicJump(targetX, JumpForce * 0.8f, hashJump));
 
-        float currentJumpForce = JumpForce * 0.8f;
-        float gravity = Mathf.Abs(Physics2D.gravity.y * rb.gravityScale);
-        float totalTime = (currentJumpForce / gravity) * 2f;
-
-        rb.linearVelocity = new Vector2(0f, currentJumpForce);
-
-        float elapsedTime = 0f;
-
-        while (elapsedTime < totalTime)
-        {
-            elapsedTime += Time.deltaTime;
-            float progress = Mathf.Clamp01(elapsedTime / totalTime);
-
-            float currentX = Mathf.Lerp(startX, targetX, progress);
-            rb.position = new Vector2(currentX, rb.position.y);
-
-            yield return null;
-        }
-
-        float airborneTimer = 0f;
-        yield return new WaitUntil(() =>
-        {
-            airborneTimer += Time.deltaTime;
-            return airborneTimer >= 0.15f && IsGrounded() && rb.linearVelocity.y <= 0.01f;
-        });
-
-        animator.SetTrigger(ParamLand);
-
-        rb.linearVelocity = Vector2.zero;
-        ClampPosition();
+        TriggerAnim(hashLand);
+        cameraFollow?.TriggerShake(0.10f, 0.08f);
+        yield return new WaitForSeconds(0.15f);
 
         yield return StartCoroutine(PatternBigSlamToWave());
     }
 
     private IEnumerator PatternBigSlamToWave()
     {
-        animator.SetTrigger(ParamAnticipateAttack);
-        yield return new WaitForSeconds(0.8f);
-
-        animator.SetTrigger(ParamAttack);
-        rb.linearVelocity = Vector2.zero;
         LookAtPlayer();
+        TriggerAnim(hashAnticipateAttack);
+        yield return new WaitForSeconds(0.75f);
+
+        TriggerAnim(hashAttack);
+        if (rb != null) rb.linearVelocity = Vector2.zero;
+        cameraFollow?.TriggerShake(0.22f, 0.24f);
 
         if (wavePrefab != null && waveSpawnPoint != null)
         {
             float dir = GetFacingDirection();
-            int waveCount = 10;
-            float waveInterval = 0.02f;
-            float waveSpeed = 12f;
+            const int waveCount = 10;
+            const float waveInterval = 0.02f;
+            const float waveSpeed = 12f;
 
             for (int i = 0; i < waveCount; i++)
             {
                 if (!isAlive) yield break;
 
                 GameObject wave = Instantiate(wavePrefab, waveSpawnPoint.position, Quaternion.identity);
-                wave.transform.localScale = new Vector3(dir, 1, 1);
+                wave.transform.localScale = new Vector3(dir, 1f, 1f);
 
-                Rigidbody2D waveRb = wave.GetComponent<Rigidbody2D>();
-                if (waveRb != null)
+                if (wave.TryGetComponent<WaveObject>(out WaveObject waveObj))
                 {
-                    waveRb.linearVelocity = new Vector2(dir * waveSpeed, 0);
+                    waveObj.SetBounds(minX, maxX);
+                }
+
+                if (wave.TryGetComponent<Rigidbody2D>(out Rigidbody2D waveRb))
+                {
+                    waveRb.linearVelocity = new Vector2(dir * waveSpeed, 0f);
                 }
 
                 yield return new WaitForSeconds(waveInterval);
@@ -322,9 +290,62 @@ public class BossPattern : MonoBehaviour
         yield return new WaitForSeconds(0.8f);
     }
 
+    /// <summary>
+    /// 물리 엔진의 속도(linearVelocity)를 활용해 떨림 없는 자연스러운 포물선 점프 및 착지를 수행합니다.
+    /// </summary>
+    private IEnumerator ExecuteParabolicJump(float targetX, float verticalForce, int airborneTriggerHash)
+    {
+        if (rb == null) yield break;
+
+        targetX = Mathf.Clamp(targetX, minX, maxX);
+        float startX = rb.position.x;
+        float gravity = Mathf.Max(0.1f, Mathf.Abs(Physics2D.gravity.y * rb.gravityScale));
+        float expectedFlightTime = Mathf.Max(0.25f, (verticalForce / gravity) * 2f);
+        float horizontalVelocity = (targetX - startX) / expectedFlightTime;
+
+        TriggerAnim(airborneTriggerHash);
+        rb.linearVelocity = new Vector2(horizontalVelocity, verticalForce);
+
+        float airborneTimer = 0f;
+        float maxSafetyTime = expectedFlightTime + 1.5f;
+
+        while (airborneTimer < maxSafetyTime)
+        {
+            if (!isAlive) yield break;
+
+            airborneTimer += Time.fixedDeltaTime;
+
+            // 맵 좌우 경계에 닿으면 벽 마찰에 끼이지 않도록 수평 속도만 0으로 제한
+            if ((rb.position.x <= minX && rb.linearVelocity.x < 0f) ||
+                (rb.position.x >= maxX && rb.linearVelocity.x > 0f))
+            {
+                rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
+            }
+
+            // 최소 이륙 시간 이후 하강 중 지면 감지 시 착지 완료
+            if (airborneTimer >= 0.15f && rb.linearVelocity.y <= 0.05f && IsGrounded())
+            {
+                break;
+            }
+
+            yield return new WaitForFixedUpdate();
+        }
+
+        rb.linearVelocity = Vector2.zero;
+        ClampPosition();
+    }
+
     #endregion
 
     #region 유틸리티 함수
+
+    private void TriggerAnim(int triggerHash)
+    {
+        if (animator != null)
+        {
+            animator.SetTrigger(triggerHash);
+        }
+    }
 
     private void ClampPosition()
     {
@@ -335,22 +356,20 @@ public class BossPattern : MonoBehaviour
     private bool IsGrounded()
     {
         if (Footpoint == null) return true;
-        return Physics2D.Raycast(Footpoint.position, Vector2.down, 0.4f, GroundMask);
+        return Physics2D.BoxCast(Footpoint.position, new Vector2(1.2f, 0.15f), 0f, Vector2.down, 0.35f, GroundMask);
     }
 
     private void LookAtPlayer()
     {
         if (Player == null) return;
 
-        if (Player.position.x > transform.position.x)
-            transform.localScale = new Vector3(1, 1, 1);
-        else
-            transform.localScale = new Vector3(-1, 1, 1);
+        float sign = Player.position.x >= transform.position.x ? 1f : -1f;
+        transform.localScale = new Vector3(sign, 1f, 1f);
     }
 
     private float GetFacingDirection()
     {
-        return transform.localScale.x > 0 ? 1f : -1f;
+        return transform.localScale.x >= 0f ? 1f : -1f;
     }
 
     private void LateUpdate()

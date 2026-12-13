@@ -17,44 +17,50 @@ public class BossHealth : MonoBehaviour, IDamageable
     [SerializeField] private BossPattern bossPattern;
     [SerializeField] private CameraFollow2D cameraFollow;
 
-    [Header("½ºÇÁ¶óÀÌÆ® ¹× ÇÇ°İ ÇÃ·¡½Ã ¿¬Ãâ")]
+    [Header("ìŠ¤í”„ë¼ì´íŠ¸ ë° í”¼ê²© í”Œë˜ì‹œ ì—°ì¶œ")]
     [SerializeField] private SpriteRenderer spriteRenderer;
-    [SerializeField] private float flashDuration = 0.1f;
-    private Color originalColor;
+    [SerializeField] private float flashDuration = 0.08f;
+    private Color originalColor = Color.white;
     private Coroutine flashCoroutine;
 
     private bool isAlive = true;
 
-    [Header("¾Ö´Ï¸ŞÀÌ¼Ç ÆÄ¶ó¹ÌÅÍ")]
+    [Header("ì• ë‹ˆë©”ì´ì…˜ íŒŒë¼ë¯¸í„°")]
     [SerializeField] private string ParamDie = "Die";
+    private int hashDie;
 
-    [Header("¾À ÀüÈ¯ ¼³Á¤")]
+    [Header("ì”¬ ì „í™˜ ì„¤ì •")]
     [SerializeField] private string clearSceneName = "Clear";
-    [SerializeField] private float deathDelay = 3f; // »ç¸Á ¾Ö´Ï¸ŞÀÌ¼Ç ´ë±â ½Ã°£
+    [SerializeField] private float deathDelay = 3f;
+
+    private void Awake()
+    {
+        hashDie = Animator.StringToHash(ParamDie);
+    }
 
     private void Start()
     {
-        if (animator == null) animator = GetComponent<Animator>();
-        if (rb == null) rb = GetComponent<Rigidbody2D>();
-        if (bossPattern == null) bossPattern = GetComponent<BossPattern>();
-        if (doorLock == null) doorLock = GameObject.FindAnyObjectByType<DoorLock>();
-        if (cameraFollow == null) cameraFollow = GameObject.FindAnyObjectByType<CameraFollow2D>();
+        if (animator == null) animator = GetComponentInParent<Animator>();
+        if (rb == null) rb = GetComponentInParent<Rigidbody2D>();
+        if (bossPattern == null) bossPattern = GetComponentInParent<BossPattern>();
+        if (doorLock == null) doorLock = FindAnyObjectByType<DoorLock>();
+        if (cameraFollow == null) cameraFollow = FindAnyObjectByType<CameraFollow2D>();
 
-        if (spriteRenderer == null) spriteRenderer = GetComponent<SpriteRenderer>();
+        if (spriteRenderer == null) spriteRenderer = GetComponentInParent<SpriteRenderer>();
         if (spriteRenderer != null) originalColor = spriteRenderer.color;
 
         currentHP = MaxHP;
         isAlive = true;
     }
 
-    public void TakeDamage(int damage)
+    public void TakeDamage(int incomingDamage)
     {
         if (!isAlive) return;
 
-        currentHP -= damage;
+        currentHP -= incomingDamage;
         FlashWhite();
 
-        if (currentHP <= 0)
+        if (currentHP <= 0f)
         {
             Die();
         }
@@ -70,7 +76,7 @@ public class BossHealth : MonoBehaviour, IDamageable
 
     private IEnumerator FlashWhiteRoutine()
     {
-        spriteRenderer.color = new Color(10f, 10f, 10f, 1f);
+        spriteRenderer.color = new Color(8f, 8f, 8f, 1f);
         yield return new WaitForSeconds(flashDuration);
         spriteRenderer.color = originalColor;
         flashCoroutine = null;
@@ -79,26 +85,18 @@ public class BossHealth : MonoBehaviour, IDamageable
     private void OnTriggerEnter2D(Collider2D collision)
     {
         if (!isAlive) return;
-        if (collision.gameObject.CompareTag("Player") == false) return;
 
-        IDamageable damageable = collision.gameObject.GetComponent<IDamageable>();
-        if (damageable == null) return;
-
-        Vector2 PlayerPos = collision.gameObject.transform.position;
-        float dirX = PlayerPos.x - transform.position.x;
-        float knockbackForce = KnockbackForce * (dirX > 0 ? 1 : -1);
-
-        if (playerMovement != null)
-        {
-            playerMovement.isKnockbacked = true;
-            playerMovement.ApplyKnockback(knockbackForce);
-        }
-
-        damageable.TakeDamage(damage);
+        CombatHitHelper.TryHitPlayer(
+            collision.gameObject,
+            transform.position,
+            damage,
+            KnockbackForce,
+            ref playerMovement);
     }
 
     private void Die()
     {
+        if (!isAlive) return;
         isAlive = false;
 
         if (flashCoroutine != null)
@@ -109,34 +107,35 @@ public class BossHealth : MonoBehaviour, IDamageable
 
         if (rb != null) rb.linearVelocity = Vector2.zero;
 
-        Collider2D[] colliders = GetComponentsInChildren<Collider2D>();
+        Transform rootTarget = Boss != null ? Boss.transform : (bossPattern != null ? bossPattern.transform : transform);
+        Collider2D[] colliders = rootTarget.GetComponentsInChildren<Collider2D>();
         foreach (Collider2D col in colliders) col.enabled = false;
 
         if (bossPattern != null) bossPattern.OnDie();
-        if (animator != null) animator.SetTrigger(ParamDie);
+        if (animator != null) animator.SetTrigger(hashDie);
         if (doorLock != null) doorLock.GateUp();
-        if (cameraFollow != null) cameraFollow.SetisInBossRoom(false);
+        if (cameraFollow != null)
+        {
+            cameraFollow.TriggerShake(0.35f, 0.28f);
+            cameraFollow.SetisInBossRoom(false);
+        }
 
         StartCoroutine(BossDeathAndSceneChangeRoutine());
     }
 
     private IEnumerator BossDeathAndSceneChangeRoutine()
     {
-        // 1. »ç¸Á ¾Ö´Ï¸ŞÀÌ¼Ç ¹× ¿¬Ãâ ´ë±â
         yield return new WaitForSeconds(deathDelay);
 
-        // ¡Ú 2. ¾ÀÀ» ·ÎµåÇÏµµ·Ï ¸í·ÉÀ» ¸ÕÀú Àü¼Û (Destroy¸¦ ¸ÕÀú ÇÏ¸é ÄÚ·çÆ¾ÀÌ ¸ØÃã)
         if (FadeManager.Instance != null)
         {
             FadeManager.Instance.LoadSceneWithFade(clearSceneName);
         }
         else
         {
-            // ¹é¾÷¿ë ¾À ÀÌµ¿
             UnityEngine.SceneManagement.SceneManager.LoadScene(clearSceneName);
         }
 
-        // 3. ¿ÀºêÁ§Æ®´Â ¾îÂ÷ÇÇ ¾ÀÀÌ ¹Ù²î¸ç »èÁ¦µÇÁö¸¸, È­¸é¿¡¼­ ±ò²ûÈ÷ ¼û±â±â À§ÇÑ Ã³¸®
         if (spriteRenderer != null) spriteRenderer.enabled = false;
     }
 }

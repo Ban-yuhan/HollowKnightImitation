@@ -138,13 +138,13 @@ TextureImporter:
       name: FalseKnight_Idle_1
       rect:
         serializedVersion: 2
-        x: 628
-        y: 7
-        width: 617
-        height: 392
+        x: 630
+        y: 8
+        width: 615
+        height: 391
       alignment: 9
       pivot: {x: 0.6, y: 0}
-      border: {x: 3, y: 0, z: 0, w: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
