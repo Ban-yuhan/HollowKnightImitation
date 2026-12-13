@@ -2,9 +2,17 @@ using UnityEngine;
 
 public class AttackPlayer : MonoBehaviour
 {
+    private const int AnimIdle = 0;
+    private const int AnimWalk = 1;
+    private const int AnimAnticipate = 2;
+    private const int AnimCharge = 3;
+
+    private static readonly int HashState = Animator.StringToHash("State");
+
     [Header("기본 컴포넌트")]
     [SerializeField] private SpriteRenderer sr;
     [SerializeField] private Rigidbody2D rb;
+    [SerializeField] private Animator animator;
     [SerializeField] private Transform player;
     [SerializeField] private Transform SensorPoint;
     [SerializeField] private LayerMask groundMask;
@@ -16,144 +24,234 @@ public class AttackPlayer : MonoBehaviour
 
     [Header("공격(돌진) 설정")]
     [SerializeField] private float moveSpeed = 7f;
-    [SerializeField] private float attackInterval = 0.6f;
+    [SerializeField] private float attackInterval = 0.55f;
+    [SerializeField] private float chargeDuration = 1.25f;
+    [SerializeField] private float recoverDuration = 0.45f;
 
     [Header("패트롤(순찰) 설정")]
     [SerializeField] private float patrolSpeed = 2f;
-    [SerializeField] private float patrolDistance = 3f; // 시작 위치 기준 좌우 이동 거리
+    [SerializeField] private float patrolDistance = 3f;
+    [SerializeField] private float patrolTurnPause = 0.45f;
 
-    private float attackTimer = 0f;
+    private EnemyHealth enemyHealth;
     private Vector2 startPosition;
     private bool movingRight = true;
+    private float patrolPauseTimer = 0f;
+
+    private bool isAttackSequence = false;
+    private float attackTimer = 0f;
+    private float lockedChargeDir = -1f;
+
+    private void Awake()
+    {
+        if (sr == null) sr = GetComponent<SpriteRenderer>();
+        if (rb == null) rb = GetComponent<Rigidbody2D>();
+        if (animator == null) animator = GetComponent<Animator>();
+        enemyHealth = GetComponent<EnemyHealth>();
+    }
 
     private void Start()
     {
-        GameObject objPlayer = GameObject.Find("TheKnight");
-        if (objPlayer == null)
+        if (player == null)
         {
-            objPlayer = GameObject.FindGameObjectWithTag("Player");
+            GameObject objPlayer = GameObject.Find("TheKnight");
+            if (objPlayer == null) objPlayer = GameObject.FindGameObjectWithTag("Player");
+            if (objPlayer != null) player = objPlayer.transform;
         }
-        if (objPlayer != null)
+
+        if (player != null && playerHealth == null)
         {
-            player = objPlayer.transform;
             playerHealth = player.GetComponent<PlayerHealth>();
         }
 
-        if (sr == null) sr = GetComponent<SpriteRenderer>();
-        if (rb == null) rb = GetComponent<Rigidbody2D>();
-
-        // 기준이 될 시작 위치 저장
         startPosition = transform.position;
+        SetAnimState(AnimWalk);
     }
 
     private void FixedUpdate()
     {
-        // 1. 플레이어를 감지하지 못한 경우 -> 패트롤 수행
-        if (!CanSeePlayer())
+        if (enemyHealth != null && !enemyHealth.IsAlive)
         {
-            attackTimer = 0f;
-            Patrol();
             return;
         }
 
-        // 2. 플레이어 감지 성공 -> 공격(돌진) 수행
-        AttackPattern();
+        if (enemyHealth != null && enemyHealth.IsHitStunned)
+        {
+            return;
+        }
+
+        if (isAttackSequence)
+        {
+            UpdateAttackSequence();
+            return;
+        }
+
+        if (CanSeePlayer())
+        {
+            BeginAttackSequence();
+            return;
+        }
+
+        Patrol();
     }
 
     private void Patrol()
     {
+        if (rb == null) return;
+
+        if (patrolPauseTimer > 0f)
+        {
+            patrolPauseTimer -= Time.fixedDeltaTime;
+            rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
+            SetAnimState(AnimIdle);
+            return;
+        }
+
         float leftLimit = startPosition.x - patrolDistance;
         float rightLimit = startPosition.x + patrolDistance;
 
-        // 이동 방향에 따른 스프라이트 반전 및 이동 처리
+        float dir = movingRight ? 1f : -1f;
+        if (sr != null) sr.flipX = movingRight;
+
+        // 앞쪽 벽 또는 낭떠러지 감지 시 자연스럽게 방향 전환
+        bool blockedByWall = IsWallAhead(dir);
+
         if (movingRight)
         {
-            sr.flipX = true;
             rb.linearVelocity = new Vector2(patrolSpeed, rb.linearVelocity.y);
-
-            if (transform.position.x >= rightLimit)
+            if (transform.position.x >= rightLimit || blockedByWall)
             {
                 movingRight = false;
+                patrolPauseTimer = patrolTurnPause;
             }
         }
         else
         {
-            sr.flipX = false;
             rb.linearVelocity = new Vector2(-patrolSpeed, rb.linearVelocity.y);
-
-            if (transform.position.x <= leftLimit)
+            if (transform.position.x <= leftLimit || blockedByWall)
             {
                 movingRight = true;
+                patrolPauseTimer = patrolTurnPause;
             }
         }
+
+        SetAnimState(AnimWalk);
     }
 
-    private void AttackPattern()
+    private void BeginAttackSequence()
     {
-        Vector2 direction = (player.position - transform.position).normalized;
+        isAttackSequence = true;
+        attackTimer = 0f;
 
-        // 시선 방향 전환
-        if (direction.x < 0) sr.flipX = false;
-        else if (direction.x > 0) sr.flipX = true;
+        if (player != null)
+        {
+            lockedChargeDir = (player.position.x >= transform.position.x) ? 1f : -1f;
+            movingRight = lockedChargeDir > 0f;
+            if (sr != null) sr.flipX = movingRight;
+        }
+
+        if (rb != null)
+        {
+            rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
+        }
+
+        SetAnimState(AnimAnticipate);
+    }
+
+    private void UpdateAttackSequence()
+    {
+        if (rb == null) return;
 
         attackTimer += Time.fixedDeltaTime;
 
-        // 대기 시간이 지나면 플레이어 쪽으로 이동
-        if (attackTimer >= attackInterval)
+        // 1. 기 모으기 (Anticipate)
+        if (attackTimer < attackInterval)
         {
-            rb.linearVelocity = new Vector2(direction.x * moveSpeed, rb.linearVelocity.y);
-
-            // 3초 후 이동 멈추고 타이머 리셋
-            if (attackTimer >= 3f)
+            if (player != null)
             {
-                rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
-                attackTimer = 0f;
+                lockedChargeDir = (player.position.x >= transform.position.x) ? 1f : -1f;
+                movingRight = lockedChargeDir > 0f;
+                if (sr != null) sr.flipX = movingRight;
             }
+
+            rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
+            SetAnimState(AnimAnticipate);
+            return;
         }
+
+        // 2. 맹렬히 돌진 (Charge)
+        if (attackTimer < attackInterval + chargeDuration)
+        {
+            if (IsWallAhead(lockedChargeDir))
+            {
+                // 벽에 부딪히면 돌진을 멈추고 회복 단계로 이행
+                attackTimer = attackInterval + chargeDuration;
+                rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
+                SetAnimState(AnimIdle);
+                return;
+            }
+
+            rb.linearVelocity = new Vector2(lockedChargeDir * moveSpeed, rb.linearVelocity.y);
+            SetAnimState(AnimCharge);
+            return;
+        }
+
+        // 3. 돌진 후 숨 고르기 (Recover -> Idle)
+        if (attackTimer < attackInterval + chargeDuration + recoverDuration)
+        {
+            rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
+            SetAnimState(AnimIdle);
+            return;
+        }
+
+        // 돌진 끝난 현재 위치 주변으로 패트롤 중심을 자연스럽게 클램프하거나 복귀
+        isAttackSequence = false;
+        attackTimer = 0f;
     }
 
-    bool CanSeePlayer()
+    private bool IsWallAhead(float dir)
     {
-        if (player == null || SensorPoint == null || playerHealth == null) return false;
-        if (!playerHealth.GetisAlive()) return false;
+        Vector2 origin = (Vector2)transform.position + new Vector2(0f, 0.1f);
+        RaycastHit2D hit = Physics2D.Raycast(origin, new Vector2(dir, 0f), 0.78f, groundMask);
+        return hit.collider != null;
+    }
 
-        Vector2 origin = SensorPoint.position;
-        Vector2 playerPos = player.position;
-        Vector2 toPlayer = playerPos - origin;
+    private bool CanSeePlayer()
+    {
+        if (player == null || playerHealth == null || !playerHealth.GetisAlive()) return false;
 
+        Vector2 origin = SensorPoint != null ? (Vector2)SensorPoint.position : (Vector2)transform.position;
+        Vector2 toPlayer = (Vector2)player.position - origin;
         float distance = toPlayer.magnitude;
 
-        // 1. 거리 체크
-        if (distance > detectRadius) return false;
+        if (distance > detectRadius || distance < 0.05f) return false;
 
-        // 2. 시야각 체크 (sr.flipX 기준)
-        Vector2 forward = sr.flipX ? Vector2.right : Vector2.left;
+        Vector2 forward = (sr != null && sr.flipX) ? Vector2.right : Vector2.left;
         float angle = Vector2.Angle(forward, toPlayer);
-
         if (angle > fovAngle * 0.5f) return false;
 
-        // 3. 장애물 레이캐스트
         RaycastHit2D block = Physics2D.Raycast(origin + toPlayer.normalized * 0.1f, toPlayer.normalized, distance, groundMask);
-
-        if (block.collider != null) return false;
-
-        return true;
+        return block.collider == null;
     }
 
-    // 씬 뷰에서 감지 영역 및 패트롤 범위를 쉽게 확인
+    private void SetAnimState(int state)
+    {
+        if (animator != null)
+        {
+            animator.SetInteger(HashState, state);
+        }
+    }
+
     private void OnDrawGizmosSelected()
     {
-        // 패트롤 범위 시각화 (청록색)
         Vector3 startPos = Application.isPlaying ? (Vector3)startPosition : transform.position;
         Gizmos.color = Color.cyan;
-        Gizmos.DrawLine(new Vector3(startPos.x - patrolDistance, startPos.y, startPos.z),
-                        new Vector3(startPos.x + patrolDistance, startPos.y, startPos.z));
+        Gizmos.DrawLine(
+            new Vector3(startPos.x - patrolDistance, startPos.y, startPos.z),
+            new Vector3(startPos.x + patrolDistance, startPos.y, startPos.z));
 
-        // 감지 원 시각화 (빨간색)
-        if (SensorPoint != null)
-        {
-            Gizmos.color = Color.red;
-            Gizmos.DrawWireSphere(SensorPoint.position, detectRadius);
-        }
+        Transform sensor = SensorPoint != null ? SensorPoint : transform;
+        Gizmos.color = Color.red;
+        Gizmos.DrawWireSphere(sensor.position, detectRadius);
     }
 }

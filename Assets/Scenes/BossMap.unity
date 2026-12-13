@@ -20693,8 +20693,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -454.9, y: 265}
-  m_SizeDelta: {x: 32, y: 41.8567}
+  m_AnchoredPosition: {x: -320.65, y: 218.25}
+  m_SizeDelta: {x: 47, y: 61.5}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &647081034
 MonoBehaviour:
@@ -22463,8 +22463,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -412.9, y: 265}
-  m_SizeDelta: {x: 32, y: 41.8567}
+  m_AnchoredPosition: {x: -255.55, y: 218.25}
+  m_SizeDelta: {x: 47, y: 61.5}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1036306623
 MonoBehaviour:
@@ -23564,8 +23564,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -534.9, y: 265}
-  m_SizeDelta: {x: 32, y: 41.8567}
+  m_AnchoredPosition: {x: -444.65, y: 218.25}
+  m_SizeDelta: {x: 47, y: 61.5}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1221368840
 MonoBehaviour:
@@ -24398,8 +24398,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -495.1, y: 265}
-  m_SizeDelta: {x: 32, y: 41.8567}
+  m_AnchoredPosition: {x: -382.96, y: 218.25}
+  m_SizeDelta: {x: 47, y: 61.5}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1380634750
 MonoBehaviour:
@@ -24564,8 +24564,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -577, y: 265}
-  m_SizeDelta: {x: 32, y: 41.8567}
+  m_AnchoredPosition: {x: -509.9, y: 218.25}
+  m_SizeDelta: {x: 47, y: 61.5}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1406547076
 MonoBehaviour:
@@ -25521,8 +25521,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 70.8, y: -90.8}
-  m_SizeDelta: {x: 77, y: 77}
+  m_AnchoredPosition: {x: 99.84, y: -129.74}
+  m_SizeDelta: {x: 120, y: 120}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!95 &1487321020
 Animator:
@@ -25559,36 +25559,36 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   soulAnimator: {fileID: 1487321020}
-  emptySprite: {fileID: -8632798438745067447, guid: 2d23923b999cd2b4d88399355e3c6e8a, type: 3}
-  transLowSprite: {fileID: -6180232929720644546, guid: 2d23923b999cd2b4d88399355e3c6e8a, type: 3}
+  emptySprite: {fileID: 21300100, guid: a84f9c2e1b374d5690e1f2a3b4c5d6e7, type: 3}
+  transLowSprite: {fileID: 21300102, guid: a84f9c2e1b374d5690e1f2a3b4c5d6e7, type: 3}
   lowWaveSprites:
-  - {fileID: 2598895139940581584, guid: 2d23923b999cd2b4d88399355e3c6e8a, type: 3}
-  - {fileID: -2990747942528767632, guid: 2d23923b999cd2b4d88399355e3c6e8a, type: 3}
-  - {fileID: 4463851509702394965, guid: 2d23923b999cd2b4d88399355e3c6e8a, type: 3}
-  - {fileID: -4443554031176838296, guid: 2d23923b999cd2b4d88399355e3c6e8a, type: 3}
+  - {fileID: 21300104, guid: a84f9c2e1b374d5690e1f2a3b4c5d6e7, type: 3}
+  - {fileID: 21300106, guid: a84f9c2e1b374d5690e1f2a3b4c5d6e7, type: 3}
+  - {fileID: 21300108, guid: a84f9c2e1b374d5690e1f2a3b4c5d6e7, type: 3}
+  - {fileID: 21300110, guid: a84f9c2e1b374d5690e1f2a3b4c5d6e7, type: 3}
   transMidSprites:
-  - {fileID: 5371701435240153774, guid: 2d23923b999cd2b4d88399355e3c6e8a, type: 3}
-  - {fileID: -8223017267330852317, guid: 2d23923b999cd2b4d88399355e3c6e8a, type: 3}
+  - {fileID: 21300112, guid: a84f9c2e1b374d5690e1f2a3b4c5d6e7, type: 3}
+  - {fileID: 21300114, guid: a84f9c2e1b374d5690e1f2a3b4c5d6e7, type: 3}
   midWaveSprites:
-  - {fileID: -4953251752123270563, guid: 2d23923b999cd2b4d88399355e3c6e8a, type: 3}
-  - {fileID: -2316136794360948485, guid: 2d23923b999cd2b4d88399355e3c6e8a, type: 3}
-  - {fileID: -783124684072355086, guid: 2d23923b999cd2b4d88399355e3c6e8a, type: 3}
-  - {fileID: -296500833601707716, guid: 2d23923b999cd2b4d88399355e3c6e8a, type: 3}
-  - {fileID: -3226528068836736263, guid: 2d23923b999cd2b4d88399355e3c6e8a, type: 3}
-  transHighSprite: {fileID: 950564888384144887, guid: 2d23923b999cd2b4d88399355e3c6e8a, type: 3}
+  - {fileID: 21300116, guid: a84f9c2e1b374d5690e1f2a3b4c5d6e7, type: 3}
+  - {fileID: 21300118, guid: a84f9c2e1b374d5690e1f2a3b4c5d6e7, type: 3}
+  - {fileID: 21300120, guid: a84f9c2e1b374d5690e1f2a3b4c5d6e7, type: 3}
+  - {fileID: 21300122, guid: a84f9c2e1b374d5690e1f2a3b4c5d6e7, type: 3}
+  - {fileID: 21300124, guid: a84f9c2e1b374d5690e1f2a3b4c5d6e7, type: 3}
+  transHighSprite: {fileID: 21300126, guid: a84f9c2e1b374d5690e1f2a3b4c5d6e7, type: 3}
   highWaveSprites:
-  - {fileID: 3304508963902175998, guid: 2d23923b999cd2b4d88399355e3c6e8a, type: 3}
-  - {fileID: -5975381341716203714, guid: 2d23923b999cd2b4d88399355e3c6e8a, type: 3}
-  - {fileID: -4051854530543204549, guid: 2d23923b999cd2b4d88399355e3c6e8a, type: 3}
-  - {fileID: 6708011346037812475, guid: 2d23923b999cd2b4d88399355e3c6e8a, type: 3}
-  - {fileID: -8401763681180400370, guid: 2d23923b999cd2b4d88399355e3c6e8a, type: 3}
+  - {fileID: 21300128, guid: a84f9c2e1b374d5690e1f2a3b4c5d6e7, type: 3}
+  - {fileID: 21300130, guid: a84f9c2e1b374d5690e1f2a3b4c5d6e7, type: 3}
+  - {fileID: 21300132, guid: a84f9c2e1b374d5690e1f2a3b4c5d6e7, type: 3}
+  - {fileID: 21300134, guid: a84f9c2e1b374d5690e1f2a3b4c5d6e7, type: 3}
+  - {fileID: 21300136, guid: a84f9c2e1b374d5690e1f2a3b4c5d6e7, type: 3}
   fullOrbSprites:
-  - {fileID: 43817631412247706, guid: 2d23923b999cd2b4d88399355e3c6e8a, type: 3}
-  - {fileID: 3207191597973689163, guid: 2d23923b999cd2b4d88399355e3c6e8a, type: 3}
-  - {fileID: -2147501979889456870, guid: 2d23923b999cd2b4d88399355e3c6e8a, type: 3}
-  - {fileID: -9065834727610807381, guid: 2d23923b999cd2b4d88399355e3c6e8a, type: 3}
-  - {fileID: -3826703349716643440, guid: 2d23923b999cd2b4d88399355e3c6e8a, type: 3}
-  faceSprite: {fileID: 7182930485710293841, guid: 2d23923b999cd2b4d88399355e3c6e8a, type: 3}
+  - {fileID: 21300138, guid: a84f9c2e1b374d5690e1f2a3b4c5d6e7, type: 3}
+  - {fileID: 21300140, guid: a84f9c2e1b374d5690e1f2a3b4c5d6e7, type: 3}
+  - {fileID: 21300142, guid: a84f9c2e1b374d5690e1f2a3b4c5d6e7, type: 3}
+  - {fileID: 21300144, guid: a84f9c2e1b374d5690e1f2a3b4c5d6e7, type: 3}
+  - {fileID: 21300146, guid: a84f9c2e1b374d5690e1f2a3b4c5d6e7, type: 3}
+  faceSprite: {fileID: 21300148, guid: a84f9c2e1b374d5690e1f2a3b4c5d6e7, type: 3}
   faceSoulThreshold: 12
   maxSoulCapacity: 12
   skillUsableThreshold: 4
@@ -25596,7 +25596,7 @@ MonoBehaviour:
   drainSmoothTime: 0.18
   baseWaveFps: 9
   agitatedWaveFps: 16
-  faceOverlayScaleRatio: 0.9
+  faceOverlayScaleRatio: 0.92
 --- !u!114 &1487321022
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -25611,13 +25611,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 43817631412247706, guid: 2d23923b999cd2b4d88399355e3c6e8a, type: 3}
+  m_Sprite: {fileID: 21300138, guid: a84f9c2e1b374d5690e1f2a3b4c5d6e7, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -27841,8 +27841,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 90}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 106.9, y: -82}
-  m_SizeDelta: {x: 98.8238, y: 158.8113}
+  m_AnchoredPosition: {x: 155.8, y: -116.1}
+  m_SizeDelta: {x: 153.18, y: 246.16}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2093205251
 MonoBehaviour:

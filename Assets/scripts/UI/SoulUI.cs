@@ -26,7 +26,7 @@ public class SoulUI : MonoBehaviour
     [SerializeField] private float drainSmoothTime = 0.18f;
     [SerializeField] private float baseWaveFps = 9.0f;
     [SerializeField] private float agitatedWaveFps = 16.0f;
-    [SerializeField] private float faceOverlayScaleRatio = 0.90f;
+    [SerializeField] private float faceOverlayScaleRatio = 0.92f;
 
     private Image vesselImage;
     private RectTransform vesselRect;
