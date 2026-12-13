@@ -1,4 +1,3 @@
-using System;
 using UnityEngine;
 
 public class PlayerMovement : MonoBehaviour
@@ -27,11 +26,17 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] private AudioClip grassClip;
     [SerializeField] private AudioClip jumpClip;
 
-    [Header("점프 조작감 보정")]
+    [Header("할로우 나이트 점프 / 벽점프 물리 설정")]
     [SerializeField] private float coyoteTime = 0.08f;
     [SerializeField] private float jumpBufferTime = 0.1f;
     [SerializeField] private float fallGravityScale = 2.0f;
-    [SerializeField] private float jumpCutMultiplier = 0.5f;
+    [SerializeField] private float jumpCutMultiplier = 0.48f;
+    [SerializeField] private float wallSlideSpeed = -1.6f;
+    [SerializeField] private float wallJumpHorizontalSpeed = 6.5f;
+    [SerializeField] private float wallJumpVerticalMultiplier = 1.0f;
+    [SerializeField] private float wallJumpLockTime = 0.14f;
+    [SerializeField] private float wallCoyoteTime = 0.09f;
+    [SerializeField] private float wallCheckDistance = 0.48f;
 
     public bool isKnockbacked = false;
     public bool isDownAttack = false;
@@ -43,15 +48,22 @@ public class PlayerMovement : MonoBehaviour
 
     private bool isGrounded;
     private bool lastGrounded;
+    private int remainAirJumps;
     private float knockbackVel;
     private float lastDownAttackTime = -10f;
     private const float AttackBufferTime = 0.22f;
 
-    private const float WallJumpControlLockTime = 0.25f;
-    private float walljumpTimer = 0f;
+    // 벽점프 / 코요테 / 버퍼 타이머
+    private int wallDirection = 0;          // -1: 왼쪽 벽, +1: 오른쪽 벽, 0: 없음
+    private int lastWallDirection = 0;      // 벽 코요테 타임용 마지막 벽 방향
+    private float wallCoyoteTimer = 0f;
+    private float wallJumpLockTimer = 0f;
+    private float wallStickDisableTimer = 0f;
     private float footstepTimer = 0f;
     private float coyoteTimer = 0f;
     private float jumpBufferTimer = -1f;
+
+    private int MaxAirJumps => Mathf.Max(0, MaxJumpTimes - 1);
 
     private void Awake()
     {
@@ -64,10 +76,12 @@ public class PlayerMovement : MonoBehaviour
 
     private void Start()
     {
+        remainAirJumps = MaxAirJumps;
         RemainJumpTimes = MaxJumpTimes;
         if (rb != null)
         {
             rb.gravityScale = 1f;
+            rb.interpolation = RigidbodyInterpolation2D.Interpolate;
         }
     }
 
@@ -88,7 +102,7 @@ public class PlayerMovement : MonoBehaviour
             return;
         }
 
-        UpdateWallJumpTimer();
+        UpdateTimers();
         UpdateGroundState();
 
         if (skill != null && skill.isFallAttacking)
@@ -100,29 +114,25 @@ public class PlayerMovement : MonoBehaviour
         {
             jumpBufferTimer = jumpBufferTime;
         }
-        else if (jumpBufferTimer > 0f)
-        {
-            jumpBufferTimer -= Time.deltaTime;
-        }
 
         if (!isKnockbacked)
         {
             UpdateWallSlide();
 
-            if (jumpBufferTimer > 0f && CanExecuteJump())
+            if (jumpBufferTimer > 0f && TryExecuteJump())
             {
-                Jump();
                 jumpBufferTimer = -1f;
             }
 
-            // 점프 키를 일찍 떼면 상승 속도를 부드럽게 줄여 자연스러운 짧은 점프 포물선 형성
-            if (!isGrounded && Input.GetKeyUp(JumpKey) && rb.linearVelocity.y > 0f && !isWallJumping)
+            // 일반 점프, 공중 점프, 벽 점프 모두 키를 일찍 떼면 상승 속도가 감속되어 가변 높이 조절 가능
+            if (!isGrounded && Input.GetKeyUp(JumpKey) && rb != null && rb.linearVelocity.y > 0f)
             {
                 rb.linearVelocity = new Vector2(rb.linearVelocity.x, rb.linearVelocity.y * jumpCutMultiplier);
             }
         }
 
         UpdateDynamicGravity();
+        SyncRemainJumpDebug();
     }
 
     private void FixedUpdate()
@@ -130,39 +140,47 @@ public class PlayerMovement : MonoBehaviour
         Move();
     }
 
-    private void UpdateWallJumpTimer()
+    private void UpdateTimers()
     {
-        if (!isWallJumping) return;
+        float dt = Time.deltaTime;
 
-        walljumpTimer += Time.deltaTime;
-        if (walljumpTimer >= WallJumpControlLockTime || rb.linearVelocity.y <= 0.01f)
+        if (jumpBufferTimer > 0f) jumpBufferTimer -= dt;
+        if (wallStickDisableTimer > 0f) wallStickDisableTimer -= dt;
+        if (wallCoyoteTimer > 0f) wallCoyoteTimer -= dt;
+
+        if (isWallJumping)
         {
-            isWallJumping = false;
+            wallJumpLockTimer -= dt;
+            if (wallJumpLockTimer <= 0f)
+            {
+                isWallJumping = false;
+            }
         }
     }
 
     private void UpdateGroundState()
     {
-        if (FootPoint == null) return;
+        if (FootPoint == null || rb == null) return;
 
         RaycastHit2D hit = Physics2D.BoxCast(
             FootPoint.position,
-            new Vector2(0.24f, 0.1f),
+            new Vector2(0.42f, 0.1f),
             0f,
             Vector2.down,
-            0.2f,
+            0.24f,
             groundMask);
 
-        bool groundedNow = hit.collider != null && rb.linearVelocity.y <= 0.05f;
+        bool groundedNow = hit.collider != null && rb.linearVelocity.y <= 0.25f;
 
         if (groundedNow)
         {
             isGrounded = true;
             coyoteTimer = coyoteTime;
-            RemainJumpTimes = MaxJumpTimes;
+            remainAirJumps = MaxAirJumps; // 착지 시 공중 점프 횟수 완전 회복
             if (!lastGrounded)
             {
                 isWallJumping = false;
+                wallJumpLockTimer = 0f;
             }
         }
         else
@@ -171,10 +189,6 @@ public class PlayerMovement : MonoBehaviour
             if (coyoteTimer > 0f)
             {
                 coyoteTimer -= Time.deltaTime;
-            }
-            else if (lastGrounded && rb.linearVelocity.y < 0f && RemainJumpTimes == MaxJumpTimes)
-            {
-                RemainJumpTimes = Mathf.Max(0, MaxJumpTimes - 1);
             }
         }
 
@@ -185,7 +199,6 @@ public class PlayerMovement : MonoBehaviour
     {
         if (rb == null) return;
 
-        // 특수 스킬 사용 중에는 해당 스킬이 중력을 직접 제어하도록 보존
         if (skill != null && (skill.isDash || skill.isFired || skill.isFallAttacking || skill.isCryDashing || skill.isChargingCryDash))
         {
             return;
@@ -197,7 +210,13 @@ public class PlayerMovement : MonoBehaviour
         }
         else if (rb.linearVelocity.y < -0.1f)
         {
+            // 상승 정점을 지나 하강할 때(벽점프 포함) 할로우 나이트 특유의 묵직한 낙하 중력 적용
             rb.gravityScale = fallGravityScale;
+        }
+        else if (!Input.GetKey(JumpKey) && rb.linearVelocity.y > 0.1f)
+        {
+            // 점프 키를 뗀 상태에서 상승 중이면 중력을 조금 더 강하게 걸어 정점이 짧고 깔끔하게 꺾이도록 처리
+            rb.gravityScale = fallGravityScale * 0.85f;
         }
         else
         {
@@ -228,13 +247,16 @@ public class PlayerMovement : MonoBehaviour
             return;
         }
 
-        if (isWallJumping && walljumpTimer < WallJumpControlLockTime)
+        float x = Input.GetAxisRaw("Horizontal");
+
+        // 벽점프 직후 아주 짧은 구간(wallJumpLockTime) 동안만 수평 킥 속도를 유지하고,
+        // 이후에는 자연스럽게 공중 제어(한쪽 벽 연속 등반 포함) 가능
+        if (isWallJumping && wallJumpLockTimer > 0f)
         {
             ClampFallVelocity();
             return;
         }
 
-        float x = Input.GetAxisRaw("Horizontal");
         rb.linearVelocity = new Vector2(MoveSpeed * x, rb.linearVelocity.y);
 
         UpdateFacingDirection(x);
@@ -244,7 +266,6 @@ public class PlayerMovement : MonoBehaviour
 
     private void ClampFallVelocity()
     {
-        // 인스펙터에 너무 작은 음수(예: -2)가 직렬화되어 낙하가 비정상적으로 느려지는 현상 방지
         float effectiveMaxFall = maxFallSpeed > -6f ? -18f : maxFallSpeed;
         if (rb.linearVelocity.y < effectiveMaxFall)
         {
@@ -265,7 +286,7 @@ public class PlayerMovement : MonoBehaviour
         }
         else
         {
-            footstepTimer = footstepInterval * 0.6f;
+            footstepTimer = 0f;
         }
     }
 
@@ -284,58 +305,162 @@ public class PlayerMovement : MonoBehaviour
         }
     }
 
-    private bool CanExecuteJump()
+    /// <summary>
+    /// 할로우 나이트 점프 우선순위:
+    /// 1) 벽 슬라이드 / 벽 코요테 타임 중 -> 무한 벽점프 (가변 중력 적용 + 공중점프 횟수 회복)
+    /// 2) 지상 / 지상 코요테 타임 중 -> 지상 점프 (공중점프 횟수 미소모)
+    /// 3) 공중에서 remainAirJumps > 0 -> 공중 점프(이단 점프) 1회 소모
+    /// </summary>
+    private bool TryExecuteJump()
     {
+        if (rb == null) return false;
         if (skill != null && (skill.isFallAttacking || skill.isChargingSoul || skill.isChargingCryDash || skill.isCryDashing))
         {
             return false;
         }
 
-        return stickWall || coyoteTimer > 0f || RemainJumpTimes >= 1;
+        // 1. 벽점프 (지상이 아닐 때 벽에 붙어있거나 방금 떨어진 벽 코요테 타임 이내)
+        if (!isGrounded && (stickWall || wallCoyoteTimer > 0f))
+        {
+            ExecuteWallJump();
+            return true;
+        }
+
+        // 2. 지상 점프 (코요테 타임 포함)
+        if (isGrounded || coyoteTimer > 0f)
+        {
+            ExecuteGroundOrAirJump(consumeAirJump: false);
+            return true;
+        }
+
+        // 3. 공중 점프 (이단 점프)
+        if (remainAirJumps > 0)
+        {
+            ExecuteGroundOrAirJump(consumeAirJump: true);
+            return true;
+        }
+
+        return false;
     }
 
-    private void Jump()
+    private void ExecuteWallJump()
     {
-        if (skill != null && (skill.isFallAttacking || skill.isChargingSoul || skill.isChargingCryDash || skill.isCryDashing))
-        {
-            return;
-        }
-
         isKnockbacked = false;
 
-        if (stickWall)
+        int wallDir = stickWall ? wallDirection : lastWallDirection;
+        if (wallDir == 0)
         {
-            rb.gravityScale = 1f;
-            float jumpDir = sr != null && sr.flipX ? -1f : 1f;
-            rb.linearVelocity = new Vector2(jumpDir * 5.5f, JumpPower);
+            wallDir = (sr != null && sr.flipX) ? 1 : -1;
+        }
 
-            if (sr != null) sr.flipX = !sr.flipX;
+        // 벽의 정확한 반대 방향으로 킥 + 정상 중력 적용되는 수직 점프 속도 부여
+        float jumpDirX = -wallDir;
+        rb.gravityScale = 1f;
+        rb.linearVelocity = new Vector2(jumpDirX * wallJumpHorizontalSpeed, JumpPower * wallJumpVerticalMultiplier);
 
+        if (sr != null)
+        {
+            sr.flipX = jumpDirX > 0f;
+        }
+
+        stickWall = false;
+        wallDirection = 0;
+        wallCoyoteTimer = 0f;
+        wallStickDisableTimer = 0.08f; // 점프 직후 같은 벽에 즉시 재부착되는 현상 방지
+
+        isWallJumping = true;
+        wallJumpLockTimer = wallJumpLockTime;
+
+        // 할로우 나이트 규칙: 벽점프 시 공중 점프(제왕의 날개) 1회 회복
+        remainAirJumps = MaxAirJumps;
+
+        PlayClipSafe(jumpClip);
+    }
+
+    private void ExecuteGroundOrAirJump(bool consumeAirJump)
+    {
+        isKnockbacked = false;
+        isWallJumping = false;
+        wallJumpLockTimer = 0f;
+        coyoteTimer = 0f;
+
+        rb.gravityScale = 1f;
+        rb.linearVelocity = new Vector2(rb.linearVelocity.x, JumpPower);
+
+        if (consumeAirJump)
+        {
+            remainAirJumps = Mathf.Max(0, remainAirJumps - 1);
+        }
+
+        PlayClipSafe(jumpClip);
+    }
+
+    private void UpdateWallSlide()
+    {
+        if (rb == null) return;
+
+        if (isGrounded || wallStickDisableTimer > 0f)
+        {
             stickWall = false;
-            isWallJumping = true;
-            walljumpTimer = 0f;
-            PlayClipSafe(jumpClip);
+            wallDirection = 0;
+            if (isGrounded) wallCoyoteTimer = 0f;
             return;
         }
 
-        if (coyoteTimer > 0f || RemainJumpTimes >= 1)
+        // 좌우 양쪽 벽을 모두 감지하여 실제 벽 방향을 정확히 판별
+        RaycastHit2D rightHit = Physics2D.Raycast(transform.position, Vector2.right, wallCheckDistance, groundMask);
+        RaycastHit2D leftHit = Physics2D.Raycast(transform.position, Vector2.left, wallCheckDistance, groundMask);
+
+        int detectedWall = 0;
+        float inputX = Input.GetAxisRaw("Horizontal");
+
+        if (rightHit.collider != null && leftHit.collider != null)
         {
-            rb.gravityScale = 1f;
-            rb.linearVelocity = new Vector2(rb.linearVelocity.x, 0f);
-            rb.AddForce(new Vector2(0f, JumpPower), ForceMode2D.Impulse);
-
-            if (coyoteTimer > 0f && RemainJumpTimes == MaxJumpTimes)
-            {
-                RemainJumpTimes = MaxJumpTimes - 1;
-            }
-            else
-            {
-                RemainJumpTimes = Mathf.Max(0, RemainJumpTimes - 1);
-            }
-
-            coyoteTimer = 0f;
-            PlayClipSafe(jumpClip);
+            detectedWall = inputX < -0.01f ? -1 : 1;
         }
+        else if (rightHit.collider != null)
+        {
+            detectedWall = 1;
+        }
+        else if (leftHit.collider != null)
+        {
+            detectedWall = -1;
+        }
+
+        bool pressingTowardWall = detectedWall != 0 && Mathf.Abs(inputX) > 0.01f && Mathf.Sign(inputX) == detectedWall;
+
+        if (detectedWall != 0 && (pressingTowardWall || (stickWall && wallDirection == detectedWall)))
+        {
+            stickWall = true;
+            wallDirection = detectedWall;
+            lastWallDirection = detectedWall;
+            wallCoyoteTimer = wallCoyoteTime;
+
+            // 할로우 나이트 규칙: 벽에 닿아 미끄러지는 순간 공중 점프 횟수 회복
+            remainAirJumps = MaxAirJumps;
+
+            // 하강 중일 때만 벽 미끄럼 속도로 부드럽게 제한 (상승 중에는 상승 속도 방해 안 함)
+            if (rb.linearVelocity.y < wallSlideSpeed)
+            {
+                rb.linearVelocity = new Vector2(rb.linearVelocity.x, wallSlideSpeed);
+            }
+            rb.gravityScale = 1f;
+        }
+        else
+        {
+            if (stickWall)
+            {
+                // 방금 벽에서 떨어졌을 때 짧은 벽 코요테 타임 부여
+                wallCoyoteTimer = wallCoyoteTime;
+            }
+            stickWall = false;
+            wallDirection = 0;
+        }
+    }
+
+    private void SyncRemainJumpDebug()
+    {
+        RemainJumpTimes = isGrounded ? MaxJumpTimes : remainAirJumps;
     }
 
     // Animation Event (Attack1.anim, Attack2.anim, UpperAttack.anim)
@@ -399,7 +524,8 @@ public class PlayerMovement : MonoBehaviour
         {
             rb.linearVelocity = new Vector2(rb.linearVelocity.x, 0f);
             rb.AddForce(Vector2.up * (JumpPower * 0.68f), ForceMode2D.Impulse);
-            RemainJumpTimes = Mathf.Max(RemainJumpTimes, 1);
+            // 할로우 나이트 규칙: 포고 성공 시 공중 점프 회복
+            remainAirJumps = MaxAirJumps;
         }
     }
 
@@ -413,29 +539,6 @@ public class PlayerMovement : MonoBehaviour
         knockbackVel = force;
     }
 
-    private void UpdateWallSlide()
-    {
-        if (sr == null || rb == null) return;
-
-        float dir = sr.flipX ? 1f : -1f;
-        RaycastHit2D hit = Physics2D.Raycast(transform.position, new Vector2(dir, 0f), 0.5f, groundMask);
-
-        float inputX = Input.GetAxisRaw("Horizontal");
-        bool pressingTowardWall = Mathf.Abs(inputX) > 0.01f && Mathf.Sign(inputX) == Mathf.Sign(dir);
-
-        if (hit.collider != null && !isGrounded && rb.linearVelocity.y <= 0.1f && (pressingTowardWall || stickWall))
-        {
-            stickWall = true;
-            rb.linearVelocity = new Vector2(rb.linearVelocity.x, Mathf.Max(rb.linearVelocity.y, -1.2f));
-            rb.gravityScale = 1f;
-            RemainJumpTimes = 1;
-        }
-        else
-        {
-            stickWall = false;
-        }
-    }
-
     private void PlayClipSafe(AudioClip clip)
     {
         if (footstepAudioSource != null && clip != null)
@@ -445,5 +548,6 @@ public class PlayerMovement : MonoBehaviour
     }
 
     public bool GetIsGrounded() => isGrounded;
+    public bool IsWithinCoyoteTime() => isGrounded || coyoteTimer > 0f;
     public bool GetIsWallslide() => stickWall;
 }

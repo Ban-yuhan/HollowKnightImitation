@@ -98,11 +98,12 @@ public class PlayerAnimator : MonoBehaviour
         }
 
         bool grounded = movement != null && movement.GetIsGrounded();
+        bool animGrounded = movement != null && movement.IsWithinCoyoteTime();
         Vector2 velocity = rb != null ? rb.linearVelocity : Vector2.zero;
 
-        float horizontalSpeed = grounded ? Mathf.Abs(velocity.x) : 0f;
-        Jumping = !grounded && velocity.y > 0.15f;
-        Falling = !grounded && !Jumping && velocity.y <= -0.15f;
+        float horizontalSpeed = animGrounded ? Mathf.Abs(velocity.x) : 0f;
+        Jumping = !grounded && velocity.y > 0.2f;
+        Falling = !animGrounded && !Jumping && velocity.y <= -0.2f;
 
         ApplyAnimatorParams(horizontalSpeed, Jumping, Falling);
 

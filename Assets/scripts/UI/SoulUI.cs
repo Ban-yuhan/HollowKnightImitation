@@ -267,44 +267,46 @@ public class SoulUI : MonoBehaviour
             return emptySprite;
         }
 
-        // 0.02 ~ 0.12: 바닥 수위 전이 프레임 (1)
-        if (ratio < 0.12f)
+        // 수위가 실제로 오르내리며 이동 중인 순간에만 1프레임 전이 스프라이트를 스쳐 지나가고,
+        // 안착한 모든 소울 수치(1 ~ 11)에서는 항상 찰랑거리는 물결 배열이 끊김 없이 루프되도록 보장
+        bool isMovingLevel = Mathf.Abs(displayedSoul - targetSoul) > 0.18f;
+
+        if (isMovingLevel)
         {
-            return transLowSprite != null ? transLowSprite : PickPingPongFrame(lowWaveSprites);
+            if (ratio < 0.11f && transLowSprite != null)
+            {
+                return transLowSprite;
+            }
+            if (ratio >= 0.31f && ratio < 0.40f && transMidSprites != null && transMidSprites.Length > 0)
+            {
+                int idx = ratio < 0.355f ? 0 : Mathf.Min(1, transMidSprites.Length - 1);
+                if (transMidSprites[idx] != null) return transMidSprites[idx];
+            }
+            if (ratio >= 0.63f && ratio < 0.70f && transHighSprite != null)
+            {
+                return transHighSprite;
+            }
         }
 
-        // 0.12 ~ 0.30: 낮은 수위 출렁임 (2-1 ~ 2-4)
-        if (ratio < 0.30f)
+        // 0.02 ~ 0.33 (소울 1 ~ 3): 낮은 수위 물결 무한 루프
+        if (ratio < 0.31f)
         {
             return PickLoopFrame(lowWaveSprites);
         }
 
-        // 0.30 ~ 0.42: 낮음 <-> 중간 수위 승강 중간 프레임 (3-2 -> 3-1)
-        if (ratio < 0.42f && transMidSprites != null && transMidSprites.Length > 0)
-        {
-            int idx = ratio < 0.36f ? 0 : Mathf.Min(1, transMidSprites.Length - 1);
-            return transMidSprites[idx] != null ? transMidSprites[idx] : PickLoopFrame(midWaveSprites);
-        }
-
-        // 0.42 ~ 0.64: 중간 수위 출렁임 (4-1 ~ 4-5)
+        // 0.31 ~ 0.64 (소울 4 ~ 7): 중간 수위 물결 무한 루프
         if (ratio < 0.64f)
         {
             return PickLoopFrame(midWaveSprites);
         }
 
-        // 0.64 ~ 0.72: 중간 <-> 높음 수위 승강 중간 프레임 (5-1)
-        if (ratio < 0.72f && transHighSprite != null)
-        {
-            return transHighSprite;
-        }
-
-        // 0.72 ~ 0.94: 높은 수위 출렁임 (5-2 ~ 5-6)
-        if (ratio < 0.94f)
+        // 0.64 ~ 0.96 (소울 8 ~ 11): 높은 수위 물결 무한 루프
+        if (ratio < 0.96f)
         {
             return PickLoopFrame(highWaveSprites);
         }
 
-        // 0.94 이상: 가득 찬 구슬 광택 일렁임 (Full, F1 ~ F3)
+        // 0.96 이상 (소울 12): 가득 찬 구슬 광택 무한 루프
         if (fullOrbSprites != null && fullOrbSprites.Length > 0)
         {
             return PickLoopFrame(fullOrbSprites);
