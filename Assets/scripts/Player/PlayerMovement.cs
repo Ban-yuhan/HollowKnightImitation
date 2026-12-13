@@ -463,6 +463,8 @@ public class PlayerMovement : MonoBehaviour
         RemainJumpTimes = isGrounded ? MaxJumpTimes : remainAirJumps;
     }
 
+    private bool slashFlipToggle = false;
+
     // Animation Event (Attack1.anim, Attack2.anim, UpperAttack.anim)
     private void Attack()
     {
@@ -473,9 +475,11 @@ public class PlayerMovement : MonoBehaviour
 
             if (VerticalattackEffectPrefab != null)
             {
-                Vector2 spawnPos = new Vector2(transform.position.x, transform.position.y - 1.0f);
-                GameObject effect = Instantiate(VerticalattackEffectPrefab, spawnPos, Quaternion.Euler(0f, 0f, 90f));
-                Destroy(effect, 0.08f);
+                Vector3 offset = new Vector3(0f, -0.95f, 0f);
+                GameObject effect = Instantiate(VerticalattackEffectPrefab, transform.position + offset, Quaternion.Euler(0f, 0f, 90f));
+                Slash slash = effect.GetComponent<Slash>();
+                if (slash != null) slash.Initialize(transform, offset, false);
+                else Destroy(effect, 0.13f);
             }
         }
         else if (animator != null && animator.GetIsUpAttacking())
@@ -483,9 +487,11 @@ public class PlayerMovement : MonoBehaviour
             isDownAttack = false;
             if (VerticalattackEffectPrefab != null)
             {
-                Vector2 spawnPos = new Vector2(transform.position.x, transform.position.y + 0.7f);
-                GameObject effect = Instantiate(VerticalattackEffectPrefab, spawnPos, Quaternion.Euler(0f, 0f, -90f));
-                Destroy(effect, 0.08f);
+                Vector3 offset = new Vector3(0f, 0.85f, 0f);
+                GameObject effect = Instantiate(VerticalattackEffectPrefab, transform.position + offset, Quaternion.Euler(0f, 0f, -90f));
+                Slash slash = effect.GetComponent<Slash>();
+                if (slash != null) slash.Initialize(transform, offset, false);
+                else Destroy(effect, 0.13f);
             }
         }
         else
@@ -494,11 +500,21 @@ public class PlayerMovement : MonoBehaviour
             if (NormalattackEffectPrefab != null)
             {
                 float dirX = (sr != null && sr.flipX) ? 1f : -1f;
-                Vector2 spawnPos = new Vector2(transform.position.x + (0.7f * dirX), transform.position.y - 0.2f);
-                GameObject effect = Instantiate(NormalattackEffectPrefab, spawnPos, Quaternion.identity);
+                Vector3 offset = new Vector3(0.85f * dirX, -0.05f, 0f);
+                GameObject effect = Instantiate(NormalattackEffectPrefab, transform.position + offset, Quaternion.identity);
                 Vector3 scale = effect.transform.localScale;
                 effect.transform.localScale = new Vector3(dirX * Mathf.Abs(scale.x), scale.y, scale.z);
-                Destroy(effect, 0.08f);
+
+                Slash slash = effect.GetComponent<Slash>();
+                if (slash != null)
+                {
+                    slash.Initialize(transform, offset, slashFlipToggle);
+                }
+                else
+                {
+                    Destroy(effect, 0.13f);
+                }
+                slashFlipToggle = !slashFlipToggle;
             }
         }
     }

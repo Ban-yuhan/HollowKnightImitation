@@ -1,17 +1,46 @@
-using UnityEngine;
 using System;
+using System.Collections.Generic;
+using UnityEngine;
 
 public class Slash : MonoBehaviour
 {
     [SerializeField]
     private int damage = 1;
 
+    [Header("ê¶¤ì  ì• ë‹ˆë©”ì´ì…˜ ì—°ì¶œ")]
+    [SerializeField] private Sprite[] slashFrames;
+    [SerializeField] private float visualDuration = 0.13f;
+    [SerializeField] private float hitboxDuration = 0.08f;
+    [SerializeField] private float startScaleMultiplier = 0.88f;
+    [SerializeField] private float endScaleMultiplier = 1.08f;
+
     private PlayerMovement movement;
     private PlayerSkill playerSkill;
+    private SpriteRenderer sr;
+    private Collider2D hitCollider;
 
+    private Transform followTarget;
+    private Vector3 followOffset;
+    private Vector3 baseScale;
+    private Color baseColor = Color.white;
+    private float elapsed = 0f;
+    private bool hitboxDisabled = false;
+
+    private readonly HashSet<int> hitTargetIds = new HashSet<int>();
     private float knockbackForce = 1.5f;
 
     public static event Action OnHitSuccess;
+
+    private void Awake()
+    {
+        sr = GetComponent<SpriteRenderer>();
+        hitCollider = GetComponent<Collider2D>();
+        baseScale = transform.localScale;
+        if (sr != null)
+        {
+            baseColor = sr.color;
+        }
+    }
 
     private void Start()
     {
@@ -21,37 +50,107 @@ public class Slash : MonoBehaviour
             movement = player.GetComponent<PlayerMovement>();
             playerSkill = player.GetComponent<PlayerSkill>();
         }
+
+        if (sr != null && slashFrames != null && slashFrames.Length > 0)
+        {
+            sr.sprite = slashFrames[0];
+        }
+
+        Destroy(gameObject, Mathf.Max(visualDuration + 0.02f, 0.05f));
+    }
+
+    /// <summary>
+    /// í”Œë ˆì´ì–´ë¥¼ ë”°ë¼ë‹¤ë‹ˆë©° ê¶¤ì ì´ ìì—°ìŠ¤ëŸ½ê²Œ ì´ì–´ì§€ë„ë¡ ì´ˆê¸°í™”í•œë‹¤.
+    /// </summary>
+    public void Initialize(Transform target, Vector3 worldOffset, bool flipVertical = false)
+    {
+        followTarget = target;
+        followOffset = worldOffset;
+        baseScale = transform.localScale;
+
+        if (flipVertical && sr != null)
+        {
+            sr.flipY = !sr.flipY;
+        }
+
+        if (followTarget != null)
+        {
+            transform.position = followTarget.position + followOffset;
+        }
+    }
+
+    private void LateUpdate()
+    {
+        elapsed += Time.deltaTime;
+
+        if (followTarget != null)
+        {
+            transform.position = followTarget.position + followOffset;
+        }
+
+        if (!hitboxDisabled && elapsed >= hitboxDuration)
+        {
+            hitboxDisabled = true;
+            if (hitCollider != null) hitCollider.enabled = false;
+        }
+
+        float t = visualDuration > 0f ? Mathf.Clamp01(elapsed / visualDuration) : 1f;
+
+        if (sr != null)
+        {
+            if (slashFrames != null && slashFrames.Length > 0)
+            {
+                int frameIdx = Mathf.Clamp(Mathf.FloorToInt(t * slashFrames.Length), 0, slashFrames.Length - 1);
+                sr.sprite = slashFrames[frameIdx];
+            }
+
+            // ëë¶€ë¶„(60%~100%)ì—ì„œ ë¹ ë¥´ê²Œ ì”ìƒì´ í©ì–´ì§€ë“¯ í˜ì´ë“œì•„ì›ƒ
+            float alpha = t < 0.55f ? 1f : Mathf.Lerp(1f, 0f, (t - 0.55f) / 0.45f);
+            Color c = baseColor;
+            c.a = baseColor.a * alpha;
+            sr.color = c;
+        }
+
+        float easeOut = 1f - (1f - t) * (1f - t);
+        float scaleMul = Mathf.Lerp(startScaleMultiplier, endScaleMultiplier, easeOut);
+        transform.localScale = baseScale * scaleMul;
     }
 
     private void OnTriggerEnter2D(Collider2D collision)
     {
-        // ÀûÀÌ³ª °¡½Ã°¡ ¾Æ´Ï¸é ¹«½Ã
-        if (collision.CompareTag("Enemy") == false && !collision.CompareTag("ReturnThorn"))
+        // ì ì´ë‚˜ ê°€ì‹œê°€ ì•„ë‹ˆë©´ ë¬´ì‹œ
+        if (!collision.CompareTag("Enemy") && !collision.CompareTag("ReturnThorn"))
         {
             return;
         }
 
-        // 1. °¡½Ã(ReturnThorn)¸¦ ÃÆÀ» ¶§ -> ¼Ò¿ï ÃæÀü ¾È ÇÔ
+        int targetId = collision.GetInstanceID();
+        if (!hitTargetIds.Add(targetId))
+        {
+            return;
+        }
+
+        // 1. ê°€ì‹œ(ReturnThorn)ë¥¼ ì³¤ì„ ë•Œ -> ì†Œìš¸ ì¶©ì „ ì•ˆ í•¨
         if (collision.CompareTag("ReturnThorn"))
         {
             OnHitSuccess?.Invoke();
-            return; // °¡½Ã Ã³¸® ÈÄ Á¾·á
+            return;
         }
 
-        // 2. Àû(Enemy)À» ÃÆÀ» ¶§
+        // 2. ì (Enemy)ì„ ì³¤ì„ ë•Œ
         IDamageable damageable = collision.GetComponent<IDamageable>();
 
         if (damageable != null)
         {
             damageable.TakeDamage(damage);
 
-            // ÁøÂ¥ ÀûÀ» ¶§·ÈÀ» ¶§¸¸ ¼Ò¿ï +1
+            // ì§„ì§œ ì ì„ ë•Œë ¸ì„ ë•Œë§Œ ì†Œìš¸ +1
             if (playerSkill != null)
             {
                 playerSkill.AddSoul(1);
             }
 
-            if (movement != null && movement.isDownAttack == false)
+            if (movement != null && !movement.isDownAttack)
             {
                 movement.HitSucess = true;
                 float dirX = collision.transform.position.x - transform.position.x > 0 ? -1 : 1;

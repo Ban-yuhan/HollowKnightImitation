@@ -29,7 +29,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0.0072, y: -1.6092, z: 0}
-  m_LocalScale: {x: 0.3507, y: 0.32637218, z: 1}
+  m_LocalScale: {x: 0.44, y: 0.42, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -102,6 +102,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   damage: 5
+  slashFrames:
+  - {fileID: 3642443501983656161, guid: c1315ea4cb331fd4090c06a7ce4e71d5, type: 3}
+  - {fileID: -6563717788839825837, guid: c1315ea4cb331fd4090c06a7ce4e71d5, type: 3}
+  - {fileID: -5404637249490631354, guid: c1315ea4cb331fd4090c06a7ce4e71d5, type: 3}
+  visualDuration: 0.13
+  hitboxDuration: 0.08
+  startScaleMultiplier: 0.88
+  endScaleMultiplier: 1.08
 --- !u!60 &7759733153731988555
 PolygonCollider2D:
   m_ObjectHideFlags: 0

@@ -15,6 +15,8 @@ public class PlayerAnimator : MonoBehaviour
     [SerializeField] private string paramUpAttack = "UpAttack";
     [SerializeField] private string paramisAttacking = "isAttacking";
     [SerializeField] private string paramUpAttacking = "UpAttacking";
+    [SerializeField] private string paramFocusing = "IsFocusing";
+    [SerializeField] private string paramDashing = "IsDashing";
 
     [Header("공격 및 상태")]
     [SerializeField] private bool isAttacking = false;
@@ -41,6 +43,8 @@ public class PlayerAnimator : MonoBehaviour
     private int hashUpAttack;
     private int hashIsAttacking;
     private int hashUpAttacking;
+    private int hashFocusing;
+    private int hashDashing;
 
     private PlayerHealth playerHealth;
 
@@ -65,6 +69,8 @@ public class PlayerAnimator : MonoBehaviour
         hashUpAttack = Animator.StringToHash(paramUpAttack);
         hashIsAttacking = Animator.StringToHash(paramisAttacking);
         hashUpAttacking = Animator.StringToHash(paramUpAttacking);
+        hashFocusing = Animator.StringToHash(paramFocusing);
+        hashDashing = Animator.StringToHash(paramDashing);
     }
 
     private void Update()
@@ -72,7 +78,7 @@ public class PlayerAnimator : MonoBehaviour
         if (playerHealth != null && !playerHealth.GetisAlive())
         {
             ResetAttackStates();
-            ApplyAnimatorParams(0f, false, false);
+            ApplyAnimatorParams(0f, false, false, false, false);
             return;
         }
 
@@ -101,11 +107,14 @@ public class PlayerAnimator : MonoBehaviour
         bool animGrounded = movement != null && movement.IsWithinCoyoteTime();
         Vector2 velocity = rb != null ? rb.linearVelocity : Vector2.zero;
 
-        float horizontalSpeed = animGrounded ? Mathf.Abs(velocity.x) : 0f;
-        Jumping = !grounded && velocity.y > 0.2f;
-        Falling = !animGrounded && !Jumping && velocity.y <= -0.2f;
+        bool isFocusing = skill != null && skill.isChargingSoul;
+        bool isDashing = skill != null && skill.isDash;
+        bool suppressLocomotion = isFocusing || isDashing;
+        float horizontalSpeed = (!suppressLocomotion && animGrounded) ? Mathf.Abs(velocity.x) : 0f;
+        Jumping = !suppressLocomotion && !grounded && velocity.y > 0.2f;
+        Falling = !suppressLocomotion && !animGrounded && !Jumping && velocity.y <= -0.2f;
 
-        ApplyAnimatorParams(horizontalSpeed, Jumping, Falling);
+        ApplyAnimatorParams(horizontalSpeed, Jumping, Falling, isFocusing, isDashing);
 
         if (Input.GetKeyDown(attackKey) && canAttack && CanTriggerAttack())
         {
@@ -163,13 +172,15 @@ public class PlayerAnimator : MonoBehaviour
         }
     }
 
-    private void ApplyAnimatorParams(float speedAbs, bool isJumping, bool isFalling)
+    private void ApplyAnimatorParams(float speedAbs, bool isJumping, bool isFalling, bool isFocusing, bool isDashing)
     {
         if (animator == null) return;
 
         animator.SetFloat(hashMoveSpeed, speedAbs);
         animator.SetBool(hashJumping, isJumping);
         animator.SetBool(hashFalling, isFalling);
+        animator.SetBool(hashFocusing, isFocusing);
+        animator.SetBool(hashDashing, isDashing);
     }
 
     private void ResetAttackStates()

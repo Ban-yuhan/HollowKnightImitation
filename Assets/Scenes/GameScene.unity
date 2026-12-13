@@ -51900,6 +51900,8 @@ GameObject:
   - component: {fileID: 2013377922}
   - component: {fileID: 2013377923}
   - component: {fileID: 2013377924}
+  - component: {fileID: 2013377999}
+  - component: {fileID: 2013377998}
   m_Layer: 0
   m_Name: TheKnight
   m_TagString: Player
@@ -51907,6 +51909,84 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &2013377998
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2013377913}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e4a71b93d2084c659f31b8e204c7a612, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  skill: {fileID: 0}
+  playerRenderer: {fileID: 0}
+  dashBurstSprites:
+  - {fileID: 1146316390354233156, guid: c1315ea4cb331fd4090c06a7ce4e71d5, type: 3}
+  - {fileID: 6234062812054727557, guid: c1315ea4cb331fd4090c06a7ce4e71d5, type: 3}
+  - {fileID: 4878847822808836892, guid: c1315ea4cb331fd4090c06a7ce4e71d5, type: 3}
+  dashStreakSprites:
+  - {fileID: 3318397987221027465, guid: c1315ea4cb331fd4090c06a7ce4e71d5, type: 3}
+  - {fileID: -739182924351746906, guid: c1315ea4cb331fd4090c06a7ce4e71d5, type: 3}
+  - {fileID: 5516774693568448815, guid: c1315ea4cb331fd4090c06a7ce4e71d5, type: 3}
+  burstDuration: 0.18
+  burstScale: 0.62
+  burstBackOffset: 0.55
+  streakScale: 0.58
+  streakBackOffset: 0.52
+  streakFrameRate: 20
+  afterimageInterval: 0.036
+  afterimageLifetime: 0.16
+  afterimageColor: {r: 0.82, g: 0.9, b: 1, a: 0.45}
+--- !u!114 &2013377999
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2013377913}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b7e24a89c3104f568d12a7e5c94f20b3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  skill: {fileID: 0}
+  playerRenderer: {fileID: 0}
+  glowOrbSprite: {fileID: -2441125200800004624, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
+  glowCoreSprite: {fileID: -1795344700059732389, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
+  swirlVortexSprite: {fileID: 1495123973665083971, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
+  swirlRingSprite: {fileID: -5600210491334539668, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
+  verticalStreakSprites:
+  - {fileID: -1010585869362653012, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
+  - {fileID: -5711221202447884383, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
+  - {fileID: 5981210274802925400, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
+  wispSprites:
+  - {fileID: 1398114257317851913, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
+  - {fileID: 3159628395646094052, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
+  - {fileID: -732924810064518653, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
+  - {fileID: -7507377645251597806, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
+  healBurstSprites:
+  - {fileID: 6325275039204698067, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
+  - {fileID: 6913825056582796590, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
+  - {fileID: 5036454678934316487, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
+  - {fileID: -7756861656000584690, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
+  effectOffset: {x: 0, y: 0.05}
+  soulTint: {r: 0.92, g: 0.96, b: 1, a: 1}
+  auraTint: {r: 0.84, g: 0.92, b: 1, a: 1}
+  fadeInSpeed: 7.5
+  fadeOutSpeed: 10
+  streakFrameRate: 12
+  swirlSpeedDeg: 135
+  wispCount: 8
+  wispSpawnRadiusMin: 1.15
+  wispSpawnRadiusMax: 1.85
+  wispDurationMin: 0.36
+  wispDurationMax: 0.62
+  healBurstDuration: 0.28
+  healBurstStartScale: 0.85
+  healBurstEndScale: 2.05
 --- !u!114 &2013377914
 MonoBehaviour:
   m_ObjectHideFlags: 0

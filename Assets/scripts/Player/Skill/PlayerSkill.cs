@@ -89,6 +89,8 @@ public class PlayerSkill : MonoBehaviour
     [SerializeField] private AudioClip fireSpiritSound;
 
     public event Action<int, int> OnSoulChanged;
+    public event Action OnFocusHealCompleted;
+    public event Action<float> OnDashStarted;
 
     private PlayerHealth playerHealth;
 
@@ -333,6 +335,11 @@ public class PlayerSkill : MonoBehaviour
                 FocusHeal();
             }
         }
+        else if (isChargingSoul)
+        {
+            isChargingSoul = false;
+            SoulChargeTimer = 0f;
+        }
 
         if (Input.GetKeyUp(SoulKey))
         {
@@ -355,6 +362,7 @@ public class PlayerSkill : MonoBehaviour
 
         SoulChargeTimer = 0f;
         isChargingSoul = false;
+        OnFocusHealCompleted?.Invoke();
     }
 
     private void Dash()
@@ -367,6 +375,7 @@ public class PlayerSkill : MonoBehaviour
 
         float dir = sr.flipX ? 1f : -1f;
         rb.linearVelocity = new Vector2(dir * DashSpeed, 0f);
+        OnDashStarted?.Invoke(dir);
 
         if (skillAudioSource != null && dashSound != null)
         {
