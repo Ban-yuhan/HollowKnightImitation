@@ -36,6 +36,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &8190402349686705493
 SpriteRenderer:
+  serializedVersion: 2
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -54,6 +55,8 @@ SpriteRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -75,9 +78,11 @@ SpriteRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 1
+  m_MaskInteraction: 0
   m_Sprite: {fileID: 3642443501983656161, guid: c1315ea4cb331fd4090c06a7ce4e71d5, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
@@ -87,7 +92,6 @@ SpriteRenderer:
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
-  m_MaskInteraction: 0
   m_SpriteSortPoint: 0
 --- !u!114 &-7899459269306387374
 MonoBehaviour:
@@ -110,6 +114,11 @@ MonoBehaviour:
   hitboxDuration: 0.08
   startScaleMultiplier: 0.88
   endScaleMultiplier: 1.08
+  parryFrames:
+  - {fileID: 6913825056582796590, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
+  parrySound: {fileID: 8300000, guid: 32e17d5f70f096c4b9605866173966be, type: 3}
+  parryProtectTime: 0.45
+  parryKnockback: 2.2
 --- !u!60 &7759733153731988555
 PolygonCollider2D:
   m_ObjectHideFlags: 0

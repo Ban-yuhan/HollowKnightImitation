@@ -1654,6 +1654,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 73f5638ebcbbd9e48bd46b74fab51b2b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  fade: {fileID: 0}
 --- !u!1 &318006875
 GameObject:
   m_ObjectHideFlags: 0
@@ -2261,6 +2262,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   target: {fileID: 1438670520}
   smoothTime: 0.15
+  followOffset: {x: 0, y: 0}
   bossRoomFixedPosition: {x: 36.97, y: 3.12}
 --- !u!1 &434275930
 GameObject:
@@ -20572,6 +20574,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   fadeImage: {fileID: 1865935355}
   fadeDuration: 1
+  oneShot: 0
 --- !u!114 &634773040
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -24807,6 +24810,7 @@ GameObject:
   - component: {fileID: 1438670511}
   - component: {fileID: 1438670599}
   - component: {fileID: 1438670598}
+  - component: {fileID: 1438670600}
   m_Layer: 3
   m_Name: Player
   m_TagString: Player
@@ -24814,84 +24818,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1438670598
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1438670510}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e4a71b93d2084c659f31b8e204c7a612, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  skill: {fileID: 0}
-  playerRenderer: {fileID: 0}
-  dashBurstSprites:
-  - {fileID: 1146316390354233156, guid: c1315ea4cb331fd4090c06a7ce4e71d5, type: 3}
-  - {fileID: 6234062812054727557, guid: c1315ea4cb331fd4090c06a7ce4e71d5, type: 3}
-  - {fileID: 4878847822808836892, guid: c1315ea4cb331fd4090c06a7ce4e71d5, type: 3}
-  dashStreakSprites:
-  - {fileID: 3318397987221027465, guid: c1315ea4cb331fd4090c06a7ce4e71d5, type: 3}
-  - {fileID: -739182924351746906, guid: c1315ea4cb331fd4090c06a7ce4e71d5, type: 3}
-  - {fileID: 5516774693568448815, guid: c1315ea4cb331fd4090c06a7ce4e71d5, type: 3}
-  burstDuration: 0.18
-  burstScale: 0.62
-  burstBackOffset: 0.55
-  streakScale: 0.58
-  streakBackOffset: 0.52
-  streakFrameRate: 20
-  afterimageInterval: 0.036
-  afterimageLifetime: 0.16
-  afterimageColor: {r: 0.82, g: 0.9, b: 1, a: 0.45}
---- !u!114 &1438670599
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1438670510}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b7e24a89c3104f568d12a7e5c94f20b3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  skill: {fileID: 0}
-  playerRenderer: {fileID: 0}
-  glowOrbSprite: {fileID: -2441125200800004624, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
-  glowCoreSprite: {fileID: -1795344700059732389, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
-  swirlVortexSprite: {fileID: 1495123973665083971, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
-  swirlRingSprite: {fileID: -5600210491334539668, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
-  verticalStreakSprites:
-  - {fileID: -1010585869362653012, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
-  - {fileID: -5711221202447884383, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
-  - {fileID: 5981210274802925400, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
-  wispSprites:
-  - {fileID: 1398114257317851913, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
-  - {fileID: 3159628395646094052, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
-  - {fileID: -732924810064518653, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
-  - {fileID: -7507377645251597806, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
-  healBurstSprites:
-  - {fileID: 6325275039204698067, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
-  - {fileID: 6913825056582796590, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
-  - {fileID: 5036454678934316487, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
-  - {fileID: -7756861656000584690, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
-  effectOffset: {x: 0, y: 0.05}
-  soulTint: {r: 0.92, g: 0.96, b: 1, a: 1}
-  auraTint: {r: 0.84, g: 0.92, b: 1, a: 1}
-  fadeInSpeed: 7.5
-  fadeOutSpeed: 10
-  streakFrameRate: 12
-  swirlSpeedDeg: 135
-  wispCount: 8
-  wispSpawnRadiusMin: 1.15
-  wispSpawnRadiusMax: 1.85
-  wispDurationMin: 0.36
-  wispDurationMax: 0.62
-  healBurstDuration: 0.28
-  healBurstStartScale: 0.85
-  healBurstEndScale: 2.05
 --- !u!82 &1438670511
 AudioSource:
   m_ObjectHideFlags: 0
@@ -25035,8 +24961,10 @@ MonoBehaviour:
   isFired: 0
   isFallAttacking: 0
   FallAttackPrefab: {fileID: 3529395667691009792, guid: addcd59dec33abb46b7f1c52e9d3e9ec, type: 3}
-  fallSpeed: 20
+  fallSpeed: 26
   fallAttackHight: 1.5
+  fallPrepareTime: 0.2
+  fallLandTime: 0.28
   FootPoint: {fileID: 179080974}
   groundMask:
     serializedVersion: 2
@@ -25075,6 +25003,9 @@ MonoBehaviour:
   paramUpAttack: UpAttack
   paramisAttacking: isAttacking
   paramUpAttacking: UpAttacking
+  paramFocusing: IsFocusing
+  paramDashing: IsDashing
+  paramFallAttackPhase: FallAttackPhase
   isAttacking: 0
   Jumping: 0
   Falling: 0
@@ -25147,6 +25078,12 @@ MonoBehaviour:
   jumpBufferTime: 0.1
   fallGravityScale: 2
   jumpCutMultiplier: 0.5
+  wallSlideSpeed: -1.6
+  wallJumpHorizontalSpeed: 6.5
+  wallJumpVerticalMultiplier: 1
+  wallJumpLockTime: 0.14
+  wallCoyoteTime: 0.09
+  wallCheckDistance: 0.48
   isKnockbacked: 0
   isDownAttack: 0
   HitSucess: 0
@@ -25320,6 +25257,131 @@ Transform:
   - {fileID: 179080974}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1438670598
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1438670510}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e4a71b93d2084c659f31b8e204c7a612, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  skill: {fileID: 0}
+  playerRenderer: {fileID: 0}
+  dashBurstSprites:
+  - {fileID: 1146316390354233156, guid: c1315ea4cb331fd4090c06a7ce4e71d5, type: 3}
+  - {fileID: 6234062812054727557, guid: c1315ea4cb331fd4090c06a7ce4e71d5, type: 3}
+  - {fileID: 4878847822808836892, guid: c1315ea4cb331fd4090c06a7ce4e71d5, type: 3}
+  dashStreakSprites:
+  - {fileID: 3318397987221027465, guid: c1315ea4cb331fd4090c06a7ce4e71d5, type: 3}
+  - {fileID: -739182924351746906, guid: c1315ea4cb331fd4090c06a7ce4e71d5, type: 3}
+  - {fileID: 5516774693568448815, guid: c1315ea4cb331fd4090c06a7ce4e71d5, type: 3}
+  burstDuration: 0.18
+  burstScale: 0.62
+  burstBackOffset: 0.55
+  streakScale: 0.58
+  streakBackOffset: 0.52
+  streakFrameRate: 20
+  afterimageInterval: 0.036
+  afterimageLifetime: 0.16
+  afterimageColor: {r: 0.82, g: 0.9, b: 1, a: 0.45}
+--- !u!114 &1438670599
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1438670510}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b7e24a89c3104f568d12a7e5c94f20b3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  skill: {fileID: 0}
+  playerRenderer: {fileID: 0}
+  glowOrbSprite: {fileID: -2441125200800004624, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
+  glowCoreSprite: {fileID: -1795344700059732389, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
+  swirlVortexSprite: {fileID: 1495123973665083971, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
+  swirlRingSprite: {fileID: -5600210491334539668, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
+  verticalStreakSprites:
+  - {fileID: -1010585869362653012, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
+  - {fileID: -5711221202447884383, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
+  - {fileID: 5981210274802925400, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
+  wispSprites:
+  - {fileID: 1398114257317851913, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
+  - {fileID: 3159628395646094052, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
+  - {fileID: -732924810064518653, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
+  - {fileID: -7507377645251597806, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
+  healBurstSprites:
+  - {fileID: 6325275039204698067, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
+  - {fileID: 6913825056582796590, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
+  - {fileID: 5036454678934316487, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
+  - {fileID: -7756861656000584690, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
+  effectOffset: {x: 0, y: 0.05}
+  soulTint: {r: 0.92, g: 0.96, b: 1, a: 1}
+  auraTint: {r: 0.84, g: 0.92, b: 1, a: 1}
+  fadeInSpeed: 7.5
+  fadeOutSpeed: 10
+  streakFrameRate: 12
+  swirlSpeedDeg: 135
+  wispCount: 8
+  wispSpawnRadiusMin: 1.15
+  wispSpawnRadiusMax: 1.85
+  wispDurationMin: 0.36
+  wispDurationMax: 0.62
+  healBurstDuration: 0.28
+  healBurstStartScale: 0.85
+  healBurstEndScale: 2.05
+--- !u!114 &1438670600
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1438670510}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7f120e4471e838745b9ec7f5d70e261d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerFallAttackEffect
+  skill: {fileID: 0}
+  playerRenderer: {fileID: 0}
+  prepareSwirl:
+  - {fileID: -1207982281, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
+  - {fileID: 540618017, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
+  - {fileID: 1013085508256485535, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
+  ringSprite:
+  - {fileID: -5600210491334539668, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
+  glowSprite:
+  - {fileID: -1795344700059732389, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
+  shroudSprites:
+  - {fileID: -1850443843464078148, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
+  - {fileID: -578728334885130758, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
+  streakSprites:
+  - {fileID: -1010585869362653012, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
+  - {fileID: 5981210274802925400, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
+  impactSprites:
+  - {fileID: -7565214423582264162, guid: fcf3e29ce1deace4fa6be75659d1b845, type: 3}
+  - {fileID: -7565214423582264162, guid: fcf3e29ce1deace4fa6be75659d1b845, type: 3}
+  - {fileID: 8376663414531053552, guid: fcf3e29ce1deace4fa6be75659d1b845, type: 3}
+  - {fileID: 4287575036739140632, guid: fcf3e29ce1deace4fa6be75659d1b845, type: 3}
+  splashSprites:
+  - {fileID: -284767972406961888, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
+  - {fileID: -700580328318701231, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
+  - {fileID: 5963080435063622079, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
+  audioSource: {fileID: 0}
+  prepareSound: {fileID: 8300000, guid: 9ed1bc4c0b94bd142bfd0b758ff16824, type: 3}
+  plungeSound: {fileID: 8300000, guid: ed736ddbd7db41a4098e13429148e7fb, type: 3}
+  impactSound: {fileID: 8300000, guid: 6d022bbf763619445b904b5526c2d8a3, type: 3}
+  soulColor: {r: 0.9, g: 0.96, b: 1, a: 1}
+  shroudScale: 0.95
+  shroudFrameRate: 24
+  streakInterval: 0.025
+  afterimageInterval: 0.03
+  impactScale: 1.25
 --- !u!1 &1454096751
 GameObject:
   m_ObjectHideFlags: 0
@@ -27342,7 +27404,7 @@ GameObject:
   - component: {fileID: 1977866708}
   - component: {fileID: 1977866707}
   m_Layer: 0
-  m_Name: Tutorial3
+  m_Name: Tutorial_11_SoulFire
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -27414,7 +27476,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 7895298910983395969, guid: f5fbde86dce3a4244854d799bc5fefb4, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 6b76fdacd0752c7448f82897806e1011, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -27433,8 +27495,8 @@ Transform:
   m_GameObject: {fileID: 1977866706}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 8.5574, y: 1.5886, z: 0}
-  m_LocalScale: {x: 1.4012338, y: 1.6695857, z: 1}
+  m_LocalPosition: {x: 8.56, y: 2.2, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}

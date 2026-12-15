@@ -547,7 +547,7 @@ public class PlayerMovement : MonoBehaviour
 
     public void ApplyKnockback(float force)
     {
-        if (playerHealth != null && playerHealth.isInvulnerable)
+        if (playerHealth != null && !playerHealth.CanBeHit)
         {
             return;
         }

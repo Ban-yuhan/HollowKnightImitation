@@ -17,6 +17,7 @@ public class PlayerAnimator : MonoBehaviour
     [SerializeField] private string paramUpAttacking = "UpAttacking";
     [SerializeField] private string paramFocusing = "IsFocusing";
     [SerializeField] private string paramDashing = "IsDashing";
+    [SerializeField] private string paramFallAttackPhase = "FallAttackPhase";
 
     [Header("공격 및 상태")]
     [SerializeField] private bool isAttacking = false;
@@ -45,6 +46,7 @@ public class PlayerAnimator : MonoBehaviour
     private int hashUpAttacking;
     private int hashFocusing;
     private int hashDashing;
+    private int hashFallAttackPhase;
 
     private PlayerHealth playerHealth;
 
@@ -71,6 +73,7 @@ public class PlayerAnimator : MonoBehaviour
         hashUpAttacking = Animator.StringToHash(paramUpAttacking);
         hashFocusing = Animator.StringToHash(paramFocusing);
         hashDashing = Animator.StringToHash(paramDashing);
+        hashFallAttackPhase = Animator.StringToHash(paramFallAttackPhase);
     }
 
     private void Update()
@@ -109,7 +112,7 @@ public class PlayerAnimator : MonoBehaviour
 
         bool isFocusing = skill != null && skill.isChargingSoul;
         bool isDashing = skill != null && skill.isDash;
-        bool suppressLocomotion = isFocusing || isDashing;
+        bool suppressLocomotion = isFocusing || isDashing || (skill != null && skill.isFallAttacking);
         float horizontalSpeed = (!suppressLocomotion && animGrounded) ? Mathf.Abs(velocity.x) : 0f;
         Jumping = !suppressLocomotion && !grounded && velocity.y > 0.2f;
         Falling = !suppressLocomotion && !animGrounded && !Jumping && velocity.y <= -0.2f;
@@ -181,6 +184,7 @@ public class PlayerAnimator : MonoBehaviour
         animator.SetBool(hashFalling, isFalling);
         animator.SetBool(hashFocusing, isFocusing);
         animator.SetBool(hashDashing, isDashing);
+        animator.SetInteger(hashFallAttackPhase, skill != null ? (int)skill.CurrentFallAttackPhase : 0);
     }
 
     private void ResetAttackStates()

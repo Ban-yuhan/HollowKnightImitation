@@ -4,6 +4,7 @@ public class CameraFollow2D : MonoBehaviour
 {
     public Transform target;
     public float smoothTime = 0.15f;
+    [SerializeField] private Vector2 followOffset = Vector2.zero;
 
     [SerializeField] private Vector2 bossRoomFixedPosition = new Vector2(36.97f, 3.12f);
 
@@ -19,7 +20,7 @@ public class CameraFollow2D : MonoBehaviour
         if (target == null) return;
 
         Vector3 targetPosition = !isInBossRoom
-            ? new Vector3(target.position.x, target.position.y, transform.position.z)
+            ? new Vector3(target.position.x + followOffset.x, target.position.y + followOffset.y, transform.position.z)
             : new Vector3(bossRoomFixedPosition.x, bossRoomFixedPosition.y, transform.position.z);
 
         Vector3 basePosition = Vector3.SmoothDamp(transform.position, targetPosition, ref velocity, smoothTime);

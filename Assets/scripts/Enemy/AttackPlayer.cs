@@ -27,6 +27,8 @@ public class AttackPlayer : MonoBehaviour
     [SerializeField] private float attackInterval = 0.55f;
     [SerializeField] private float chargeDuration = 1.25f;
     [SerializeField] private float recoverDuration = 0.45f;
+    [SerializeField] private float parryStunDuration = 1.1f;
+    [SerializeField] private float parryRecoilSpeed = 6f;
 
     [Header("패트롤(순찰) 설정")]
     [SerializeField] private float patrolSpeed = 2f;
@@ -41,6 +43,7 @@ public class AttackPlayer : MonoBehaviour
     private bool isAttackSequence = false;
     private float attackTimer = 0f;
     private float lockedChargeDir = -1f;
+    private float parryStunTimer = 0f;
 
     private void Awake()
     {
@@ -80,6 +83,15 @@ public class AttackPlayer : MonoBehaviour
             return;
         }
 
+        if (parryStunTimer > 0f)
+        {
+            parryStunTimer -= Time.fixedDeltaTime;
+            float speed = IsLedgeAhead(Mathf.Sign(rb.linearVelocity.x)) ? 0f : Mathf.MoveTowards(rb.linearVelocity.x, 0f, 14f * Time.fixedDeltaTime);
+            rb.linearVelocity = new Vector2(speed, rb.linearVelocity.y);
+            SetAnimState(AnimIdle);
+            return;
+        }
+
         if (isAttackSequence)
         {
             UpdateAttackSequence();
@@ -114,7 +126,7 @@ public class AttackPlayer : MonoBehaviour
         if (sr != null) sr.flipX = movingRight;
 
         // 앞쪽 벽 또는 낭떠러지 감지 시 자연스럽게 방향 전환
-        bool blockedByWall = IsWallAhead(dir);
+        bool blockedByWall = IsWallAhead(dir) || IsLedgeAhead(dir);
 
         if (movingRight)
         {
@@ -182,9 +194,9 @@ public class AttackPlayer : MonoBehaviour
         // 2. 맹렬히 돌진 (Charge)
         if (attackTimer < attackInterval + chargeDuration)
         {
-            if (IsWallAhead(lockedChargeDir))
+            if (IsWallAhead(lockedChargeDir) || IsLedgeAhead(lockedChargeDir))
             {
-                // 벽에 부딪히면 돌진을 멈추고 회복 단계로 이행
+                // 벽이나 낭떠러지에 막히면 돌진을 멈추고 회복 단계로 이행
                 attackTimer = attackInterval + chargeDuration;
                 rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
                 SetAnimState(AnimIdle);
@@ -214,6 +226,27 @@ public class AttackPlayer : MonoBehaviour
         Vector2 origin = (Vector2)transform.position + new Vector2(0f, 0.1f);
         RaycastHit2D hit = Physics2D.Raycast(origin, new Vector2(dir, 0f), 0.78f, groundMask);
         return hit.collider != null;
+    }
+
+    private bool IsLedgeAhead(float dir)
+    {
+        Vector2 origin = (Vector2)transform.position + new Vector2(dir * 0.8f, 0f);
+        bool groundBelow = Physics2D.Raycast(transform.position, Vector2.down, 1.4f, groundMask);
+        return groundBelow && !Physics2D.Raycast(origin, Vector2.down, 1.4f, groundMask);
+    }
+
+    /// <summary>플레이어를 향해 돌진 중일 때만 성공. 돌진을 끊고 뒤로 튕겨 나가 경직된다.</summary>
+    public bool TryParry(Vector3 playerPosition)
+    {
+        bool charging = isAttackSequence && attackTimer >= attackInterval && attackTimer < attackInterval + chargeDuration;
+        bool towardPlayer = Mathf.Sign(playerPosition.x - transform.position.x) == lockedChargeDir;
+        if (!charging || !towardPlayer || (enemyHealth != null && !enemyHealth.IsAlive)) return false;
+
+        isAttackSequence = false;
+        attackTimer = 0f;
+        parryStunTimer = parryStunDuration;
+        rb.linearVelocity = new Vector2(-lockedChargeDir * parryRecoilSpeed, 2f);
+        return true;
     }
 
     private bool CanSeePlayer()

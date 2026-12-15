@@ -39,6 +39,13 @@ public class PlayerHealth : MonoBehaviour, IDamageable
 
     private bool isAlive = true;
     public bool isInvulnerable = false;
+    private float protectedUntil = -1f;
+
+    /// <summary>피격 무적, 패링 직후, 낙하공격 중에는 맞지 않는다.</summary>
+    public bool CanBeHit => !isInvulnerable && Time.time >= protectedUntil && !(skill != null && skill.isFallAttacking);
+
+    /// <summary>깜빡임 없이 짧게 보호한다 (패링 성공 시).</summary>
+    public void ProtectFor(float seconds) => protectedUntil = Mathf.Max(protectedUntil, Time.time + seconds);
 
     private void Awake()
     {
@@ -120,6 +127,7 @@ public class PlayerHealth : MonoBehaviour, IDamageable
     {
         if (!isAlive) return;
 
+        if (skill != null) skill.CancelFallAttack();
         TakeDamage(hazardDamage);
         if (!isAlive) return;
 
@@ -141,7 +149,7 @@ public class PlayerHealth : MonoBehaviour, IDamageable
 
     public void TakeDamage(int damage)
     {
-        if (isInvulnerable || !isAlive || damage <= 0) return;
+        if (!CanBeHit || !isAlive || damage <= 0) return;
 
         currentHealth = Mathf.Max(0, currentHealth - damage);
         savedHealth = currentHealth;

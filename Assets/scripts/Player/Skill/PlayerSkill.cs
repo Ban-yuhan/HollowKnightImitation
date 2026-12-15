@@ -63,6 +63,8 @@ public class PlayerSkill : MonoBehaviour
     [SerializeField] private GameObject FallAttackPrefab;
     [SerializeField] private float fallSpeed;
     [SerializeField] private float fallAttackHight;
+    [SerializeField] private float fallPrepareTime = 0.2f; // 공중에 멈춰 기를 모으는 시간
+    [SerializeField] private float fallLandTime = 0.28f;   // 착지 후 경직
     [SerializeField] private Transform FootPoint;
     [SerializeField] private LayerMask groundMask;
 
@@ -91,6 +93,11 @@ public class PlayerSkill : MonoBehaviour
     public event Action<int, int> OnSoulChanged;
     public event Action OnFocusHealCompleted;
     public event Action<float> OnDashStarted;
+
+    public enum FallAttackPhase { None, Prepare, Plunge, Land }
+    public FallAttackPhase CurrentFallAttackPhase { get; private set; }
+    public event Action<FallAttackPhase> OnFallAttackPhaseChanged;
+    private float fallPhaseTimer;
 
     private PlayerHealth playerHealth;
 
@@ -147,7 +154,7 @@ public class PlayerSkill : MonoBehaviour
             if (hit.collider != null) groundDistance = hit.distance;
         }
 
-        UpdateFocusAndFireInput();
+        if (!isFallAttacking) UpdateFocusAndFireInput();
 
         DashTimer += Time.deltaTime;
         FireTimer += Time.deltaTime;
@@ -155,12 +162,14 @@ public class PlayerSkill : MonoBehaviour
         if (DashTimer > DashCoolDown) CanDash = true;
         if (FireTimer > FireCoolDown) canFire = true;
 
+        if (isFallAttacking) return;
+
         if (Input.GetKeyDown(DashKey) && CanDash && !isChargingSoul && !isChargingCryDash)
         {
             Dash();
         }
 
-        if (Input.GetKey(KeyCode.DownArrow) && Input.GetKeyDown(SoulKey) &&
+        if (Input.GetKey(KeyCode.DownArrow) && Input.GetKeyDown(SoulKey) && !isDash && !isCryDashing && !isChargingCryDash &&
             movement != null && !movement.GetIsGrounded() && groundDistance > fallAttackHight)
         {
             FallAttack();
@@ -249,15 +258,7 @@ public class PlayerSkill : MonoBehaviour
             if (Mathf.Abs(rb.linearVelocity.x) < 1f) isFired = false;
         }
 
-        if (isFallAttacking && movement != null && movement.GetIsGrounded())
-        {
-            if (FallAttackPrefab != null)
-            {
-                Instantiate(FallAttackPrefab, transform.position, Quaternion.identity);
-            }
-            rb.linearVelocity = Vector2.zero;
-            isFallAttacking = false;
-        }
+        UpdateFallAttack();
 
         if (isCryDashing)
         {
@@ -414,10 +415,87 @@ public class PlayerSkill : MonoBehaviour
         if (!UnlockFallAttack || !HasEnoughSoul(skillSoulCost) || rb == null) return;
 
         isFallAttacking = true;
+        isFired = false;
         rb.linearVelocity = Vector2.zero;
-        rb.AddForce(Vector2.down * fallSpeed, ForceMode2D.Impulse);
+        rb.gravityScale = 0f;
+        SetFallAttackPhase(FallAttackPhase.Prepare);
 
         ConsumeSoul(skillSoulCost);
+    }
+
+    private void SetFallAttackPhase(FallAttackPhase phase)
+    {
+        fallPhaseTimer = 0f;
+        CurrentFallAttackPhase = phase;
+        OnFallAttackPhaseChanged?.Invoke(phase);
+    }
+
+    private void UpdateFallAttack()
+    {
+        if (!isFallAttacking) return;
+
+        fallPhaseTimer += Time.fixedDeltaTime;
+
+        switch (CurrentFallAttackPhase)
+        {
+            case FallAttackPhase.Prepare:
+                rb.linearVelocity = Vector2.zero;
+                if (fallPhaseTimer >= fallPrepareTime)
+                {
+                    rb.linearVelocity = Vector2.down * fallSpeed;
+                    SetFallAttackPhase(FallAttackPhase.Plunge);
+                }
+                break;
+
+            case FallAttackPhase.Plunge:
+                // 지면뿐 아니라 적의 몸통 위에 막혀 멈춘 경우에도 착지로 처리한다
+                bool blocked = fallPhaseTimer > 0.05f && rb.linearVelocity.y > -fallSpeed * 0.5f;
+                if (blocked || (movement != null && movement.GetIsGrounded()))
+                {
+                    LandFallAttack();
+                }
+                else
+                {
+                    rb.linearVelocity = Vector2.down * fallSpeed;
+                }
+                break;
+
+            case FallAttackPhase.Land:
+                rb.linearVelocity = new Vector2(0f, Mathf.Min(rb.linearVelocity.y, 0f));
+                if (fallPhaseTimer >= fallLandTime) CancelFallAttack();
+                break;
+        }
+    }
+
+    private void LandFallAttack()
+    {
+        rb.gravityScale = 1f;
+        rb.linearVelocity = Vector2.zero;
+        if (movement != null) movement.isKnockbacked = false;
+
+        if (FallAttackPrefab != null)
+        {
+            Instantiate(FallAttackPrefab, GetGroundPoint() + Vector3.up * 0.6f, Quaternion.identity);
+        }
+
+        SetFallAttackPhase(FallAttackPhase.Land);
+    }
+
+    public void CancelFallAttack()
+    {
+        if (!isFallAttacking) return;
+
+        isFallAttacking = false;
+        if (rb != null) rb.gravityScale = 1f;
+        SetFallAttackPhase(FallAttackPhase.None);
+    }
+
+    /// <summary>발밑 지면 위치. 가까운 지면이 없으면(적 위에 착지) 발 위치를 돌려준다.</summary>
+    public Vector3 GetGroundPoint()
+    {
+        Vector3 foot = FootPoint != null ? FootPoint.position : transform.position;
+        RaycastHit2D hit = Physics2D.Raycast(foot + Vector3.up * 0.3f, Vector2.down, 1.5f, groundMask);
+        return hit.collider != null ? new Vector3(foot.x, hit.point.y, 0f) : foot;
     }
 
     private void SoulExplosion()

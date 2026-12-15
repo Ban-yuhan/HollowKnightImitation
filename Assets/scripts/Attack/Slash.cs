@@ -14,8 +14,15 @@ public class Slash : MonoBehaviour
     [SerializeField] private float startScaleMultiplier = 0.88f;
     [SerializeField] private float endScaleMultiplier = 1.08f;
 
+    [Header("패링 (돌진해 오는 적과 검격이 맞부딪힘)")]
+    [SerializeField] private Sprite[] parryFrames;
+    [SerializeField] private AudioClip parrySound;
+    [SerializeField] private float parryProtectTime = 0.45f;
+    [SerializeField] private float parryKnockback = 2.2f;
+
     private PlayerMovement movement;
     private PlayerSkill playerSkill;
+    private PlayerHealth playerHealth;
     private SpriteRenderer sr;
     private Collider2D hitCollider;
 
@@ -49,6 +56,7 @@ public class Slash : MonoBehaviour
         {
             movement = player.GetComponent<PlayerMovement>();
             playerSkill = player.GetComponent<PlayerSkill>();
+            playerHealth = player.GetComponent<PlayerHealth>();
         }
 
         if (sr != null && slashFrames != null && slashFrames.Length > 0)
@@ -137,7 +145,15 @@ public class Slash : MonoBehaviour
             return;
         }
 
-        // 2. 적(Enemy)을 쳤을 때
+        // 2. 돌진 중인 적을 정면으로 쳤을 때 -> 피해 대신 서로 튕겨 나가고 적이 경직됨
+        if (movement != null && !movement.isDownAttack &&
+            collision.TryGetComponent(out AttackPlayer charger) && charger.TryParry(movement.transform.position))
+        {
+            PlayParry(collision.transform.position);
+            return;
+        }
+
+        // 3. 적(Enemy)을 쳤을 때
         IDamageable damageable = collision.GetComponent<IDamageable>();
 
         if (damageable != null)
@@ -158,6 +174,24 @@ public class Slash : MonoBehaviour
             }
 
             OnHitSuccess?.Invoke();
+        }
+    }
+
+    private void PlayParry(Vector3 enemyPosition)
+    {
+        Vector3 playerPosition = movement.transform.position;
+        float dirX = enemyPosition.x >= playerPosition.x ? -1f : 1f;
+        movement.HitSucess = true;
+        movement.ApplyKnockback(parryKnockback * dirX);
+        if (playerHealth != null) playerHealth.ProtectFor(parryProtectTime);
+
+        Vector3 sparkPosition = Vector3.Lerp(playerPosition, enemyPosition, 0.6f);
+        OneShotVfx.Spawn(parryFrames, sparkPosition, UnityEngine.Random.Range(-25f, 25f), Vector2.one * 0.7f, Vector2.one * 1.5f, 0.25f, Color.white, 5);
+
+        if (Camera.main != null)
+        {
+            if (parrySound != null) AudioSource.PlayClipAtPoint(parrySound, Camera.main.transform.position);
+            if (Camera.main.TryGetComponent(out CameraFollow2D cameraFollow)) cameraFollow.TriggerShake(0.12f, 0.14f);
         }
     }
 }
