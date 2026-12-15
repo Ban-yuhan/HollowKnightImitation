@@ -20,6 +20,13 @@ public class PlayerHealth : MonoBehaviour, IDamageable
     [SerializeField] private float invulnerabilityDuration = 1.5f;
     [SerializeField] private float flashInterval = 0.09f;
     [SerializeField] private SpriteRenderer spriteRenderer;
+    [SerializeField] private Sprite[] hurtCrackFrames;   // 흰 섬광 줄기
+    [SerializeField] private Sprite[] hurtSpikeFrames;   // 검은 가시
+    [SerializeField] private Sprite[] hurtVignetteFrames;
+    [SerializeField] private Sprite[] hurtShadeFrames;   // 화면 전체를 덮는 검은 면
+    [SerializeField] private float hurtDarkenDuration = 0.5f;
+    [SerializeField] private float hurtShadeAlpha = 0.5f;
+    [SerializeField] private float hitStopDuration = 0.12f;
 
     [Header("리턴 히트박스 / 가시 리스폰 설정")]
     [SerializeField] private string returnTag = "ReturnHitBox";
@@ -36,6 +43,7 @@ public class PlayerHealth : MonoBehaviour, IDamageable
     private Vector3 lastGroundedPosition;
     private Rigidbody2D rb;
     private CameraFollow2D cameraFollow;
+    private PlayerAnimator playerAnimator;
 
     private bool isAlive = true;
     public bool isInvulnerable = false;
@@ -69,6 +77,7 @@ public class PlayerHealth : MonoBehaviour, IDamageable
         if (movement == null) movement = GetComponent<PlayerMovement>();
         if (skill == null) skill = GetComponent<PlayerSkill>();
         rb = GetComponent<Rigidbody2D>();
+        playerAnimator = GetComponent<PlayerAnimator>();
 
         if (Camera.main != null)
         {
@@ -162,6 +171,10 @@ public class PlayerHealth : MonoBehaviour, IDamageable
             skill.CancelChannelingOnHit();
         }
 
+        if (playerAnimator != null) playerAnimator.PlayHurt();
+        SpawnHurtEffect();
+        StartCoroutine(HitStopRoutine());
+
         if (currentHealth <= 0)
         {
             Die();
@@ -172,11 +185,56 @@ public class PlayerHealth : MonoBehaviour, IDamageable
         }
     }
 
+    private void SpawnHurtEffect()
+    {
+        Vector3 pos = transform.position;
+        float angle = UnityEngine.Random.Range(-20f, 20f);
+        OneShotVfx.Spawn(hurtCrackFrames, pos, angle, Vector2.one * 1.6f, Vector2.one * 2.3f, 0.26f, Color.white, 62);
+        OneShotVfx.Spawn(hurtCrackFrames, pos, angle + 115f, Vector2.one * 1.1f, Vector2.one * 1.8f, 0.2f, Color.white, 62);
+        OneShotVfx.Spawn(hurtSpikeFrames, pos, angle, Vector2.one * 2.2f, Vector2.one * 3.4f, 0.24f, Color.white, 61);
+        OneShotVfx.Spawn(hurtSpikeFrames, pos, angle + 180f, Vector2.one * 2.2f, Vector2.one * 3.4f, 0.24f, Color.white, 61);
+
+        SpawnScreenOverlay(hurtShadeFrames, new Color(1f, 1f, 1f, hurtShadeAlpha), 59);
+        SpawnScreenOverlay(hurtVignetteFrames, Color.white, 60);
+    }
+
+    private void SpawnScreenOverlay(Sprite[] frames, Color color, int sortingOrder)
+    {
+        Camera cam = Camera.main;
+        if (cam == null || frames == null || frames.Length == 0) return;
+
+        // 카메라 흔들림에도 가장자리가 드러나지 않도록 여유를 둔다
+        float height = cam.orthographicSize * 2.4f;
+        Vector2 size = frames[0].bounds.size;
+        Vector2 scale = new Vector2(height * cam.aspect / size.x, height / size.y);
+
+        Vector3 pos = cam.transform.position;
+        pos.z = 0f;
+        OneShotVfx overlay = OneShotVfx.Spawn(frames, pos, 0f, scale, scale, hurtDarkenDuration, color, sortingOrder);
+        overlay.transform.SetParent(cam.transform, true);
+    }
+
+    private IEnumerator HitStopRoutine()
+    {
+        // 섬광과 어두운 화면 앞에 피격 포즈가 보이도록 잠시 앞으로 올린다
+        int order = spriteRenderer != null ? spriteRenderer.sortingOrder : 0;
+        if (spriteRenderer != null) spriteRenderer.sortingOrder = 63;
+
+        Time.timeScale = 0f;
+        yield return new WaitForSecondsRealtime(hitStopDuration);
+        Time.timeScale = 1f;
+
+        yield return new WaitForSeconds(hurtDarkenDuration);
+        if (spriteRenderer != null) spriteRenderer.sortingOrder = order;
+    }
+
+    private void OnDisable() => Time.timeScale = 1f;
+
     public IEnumerator InvulnerabilityRoutine()
     {
         isInvulnerable = true;
         float timer = 0f;
-        bool dimmed = false;
+        bool dimmed = true; // 첫 프레임은 피격 포즈가 또렷하게 보이도록 원래 색으로 시작
         Color dimColor = new Color(0.25f, 0.25f, 0.3f, 0.55f);
 
         while (timer < invulnerabilityDuration)

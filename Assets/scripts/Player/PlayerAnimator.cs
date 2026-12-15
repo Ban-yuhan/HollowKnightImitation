@@ -18,6 +18,12 @@ public class PlayerAnimator : MonoBehaviour
     [SerializeField] private string paramFocusing = "IsFocusing";
     [SerializeField] private string paramDashing = "IsDashing";
     [SerializeField] private string paramFallAttackPhase = "FallAttackPhase";
+    [SerializeField] private string paramMotion = "Motion";
+
+    [Header("단발 동작 길이 (클립 길이와 맞춤)")]
+    [SerializeField] private float doubleJumpDuration = 0.36f;
+    [SerializeField] private float landDuration = 0.2f;
+    [SerializeField] private float hurtDuration = 0.32f;
 
     [Header("공격 및 상태")]
     [SerializeField] private bool isAttacking = false;
@@ -47,6 +53,13 @@ public class PlayerAnimator : MonoBehaviour
     private int hashFocusing;
     private int hashDashing;
     private int hashFallAttackPhase;
+    private int hashMotion;
+
+    // 애니메이터의 Motion 파라미터 값과 순서가 같아야 한다
+    private enum Motion { None, WallSlide, DoubleJump, Land, Hurt }
+    private Motion timedMotion = Motion.None;
+    private float timedMotionUntil;
+    private bool wasGrounded = true;
 
     private PlayerHealth playerHealth;
 
@@ -74,6 +87,7 @@ public class PlayerAnimator : MonoBehaviour
         hashFocusing = Animator.StringToHash(paramFocusing);
         hashDashing = Animator.StringToHash(paramDashing);
         hashFallAttackPhase = Animator.StringToHash(paramFallAttackPhase);
+        hashMotion = Animator.StringToHash(paramMotion);
     }
 
     private void Update()
@@ -81,7 +95,7 @@ public class PlayerAnimator : MonoBehaviour
         if (playerHealth != null && !playerHealth.GetisAlive())
         {
             ResetAttackStates();
-            ApplyAnimatorParams(0f, false, false, false, false);
+            ApplyAnimatorParams(0f, false, false, false, false, Motion.None);
             return;
         }
 
@@ -115,14 +129,57 @@ public class PlayerAnimator : MonoBehaviour
         bool suppressLocomotion = isFocusing || isDashing || (skill != null && skill.isFallAttacking);
         float horizontalSpeed = (!suppressLocomotion && animGrounded) ? Mathf.Abs(velocity.x) : 0f;
         Jumping = !suppressLocomotion && !grounded && velocity.y > 0.2f;
-        Falling = !suppressLocomotion && !animGrounded && !Jumping && velocity.y <= -0.2f;
+        Falling = !suppressLocomotion && !animGrounded && !Jumping;
 
-        ApplyAnimatorParams(horizontalSpeed, Jumping, Falling, isFocusing, isDashing);
+        Motion motion = ResolveMotion(animGrounded, horizontalSpeed, velocity.y, suppressLocomotion);
+        if (motion == Motion.WallSlide || motion == Motion.DoubleJump || motion == Motion.Hurt)
+        {
+            Jumping = false;
+            Falling = false;
+        }
+
+        ApplyAnimatorParams(horizontalSpeed, Jumping, Falling, isFocusing, isDashing && motion != Motion.Hurt, motion);
 
         if (Input.GetKeyDown(attackKey) && canAttack && CanTriggerAttack())
         {
             TriggerAttack();
         }
+    }
+
+    public void PlayDoubleJump() => StartTimedMotion(Motion.DoubleJump, doubleJumpDuration);
+
+    public void PlayHurt()
+    {
+        ResetAttackStates();
+        StartTimedMotion(Motion.Hurt, hurtDuration);
+    }
+
+    private void StartTimedMotion(Motion motion, float duration)
+    {
+        timedMotion = motion;
+        timedMotionUntil = Time.time + duration;
+    }
+
+    private Motion ResolveMotion(bool grounded, float horizontalSpeed, float velocityY, bool suppressed)
+    {
+        bool landed = grounded && !wasGrounded;
+        wasGrounded = grounded;
+
+        if (Time.time >= timedMotionUntil) timedMotion = Motion.None;
+        if (timedMotion == Motion.Hurt) return Motion.Hurt;
+
+        bool wallSliding = !grounded && velocityY <= 0.2f && movement != null && movement.GetIsWallslide();
+        if (suppressed || wallSliding
+            || (timedMotion == Motion.DoubleJump && landed)
+            || (timedMotion == Motion.Land && (!grounded || horizontalSpeed > 0.1f)))
+        {
+            timedMotion = Motion.None;
+        }
+
+        if (suppressed) return Motion.None;
+        if (wallSliding) return Motion.WallSlide;
+        if (landed && horizontalSpeed <= 0.1f) StartTimedMotion(Motion.Land, landDuration);
+        return timedMotion;
     }
 
     private bool CanTriggerAttack()
@@ -135,6 +192,7 @@ public class PlayerAnimator : MonoBehaviour
     {
         isAttacking = true;
         lastAttackTime = Time.time;
+        timedMotion = Motion.None;
 
         if (animator != null)
         {
@@ -175,7 +233,7 @@ public class PlayerAnimator : MonoBehaviour
         }
     }
 
-    private void ApplyAnimatorParams(float speedAbs, bool isJumping, bool isFalling, bool isFocusing, bool isDashing)
+    private void ApplyAnimatorParams(float speedAbs, bool isJumping, bool isFalling, bool isFocusing, bool isDashing, Motion motion)
     {
         if (animator == null) return;
 
@@ -184,6 +242,7 @@ public class PlayerAnimator : MonoBehaviour
         animator.SetBool(hashFalling, isFalling);
         animator.SetBool(hashFocusing, isFocusing);
         animator.SetBool(hashDashing, isDashing);
+        animator.SetInteger(hashMotion, (int)motion);
         animator.SetInteger(hashFallAttackPhase, skill != null ? (int)skill.CurrentFallAttackPhase : 0);
     }
 

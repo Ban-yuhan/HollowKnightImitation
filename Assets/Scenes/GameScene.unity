@@ -133214,6 +133214,18 @@ MonoBehaviour:
   invulnerabilityDuration: 1.5
   flashInterval: 0.1
   spriteRenderer: {fileID: 2013377917}
+  hurtCrackFrames:
+  - {fileID: -7948268473152517300, guid: ea964ffb58e699a45ab3cc9455c9f2c4, type: 3}
+  - {fileID: 6048164456743912771, guid: ea964ffb58e699a45ab3cc9455c9f2c4, type: 3}
+  hurtSpikeFrames:
+  - {fileID: -2824769512332431091, guid: ea964ffb58e699a45ab3cc9455c9f2c4, type: 3}
+  hurtVignetteFrames:
+  - {fileID: 21300000, guid: cbc9eed6f2890bf48bf6e0a065e1b697, type: 3}
+  hurtShadeFrames:
+  - {fileID: 2307283782935263287, guid: 199db8f6d74fae846a6db7c9b59d21ac, type: 3}
+  hurtDarkenDuration: 0.5
+  hurtShadeAlpha: 0.5
+  hitStopDuration: 0.12
   returnTag: ReturnHitBox
   thornTag: ReturnThorn
   hazardDamage: 1
@@ -133269,6 +133281,10 @@ MonoBehaviour:
   paramFocusing: IsFocusing
   paramDashing: IsDashing
   paramFallAttackPhase: FallAttackPhase
+  paramMotion: Motion
+  doubleJumpDuration: 0.36
+  landDuration: 0.2
+  hurtDuration: 0.32
   isAttacking: 0
   Jumping: 0
   Falling: 0

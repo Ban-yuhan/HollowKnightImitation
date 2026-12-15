@@ -390,6 +390,7 @@ public class PlayerMovement : MonoBehaviour
         if (consumeAirJump)
         {
             remainAirJumps = Mathf.Max(0, remainAirJumps - 1);
+            if (animator != null) animator.PlayDoubleJump();
         }
 
         PlayClipSafe(jumpClip);
