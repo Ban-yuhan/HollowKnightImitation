@@ -109,7 +109,11 @@ public class BossHealth : MonoBehaviour, IDamageable
 
         Transform rootTarget = Boss != null ? Boss.transform : (bossPattern != null ? bossPattern.transform : transform);
         Collider2D[] colliders = rootTarget.GetComponentsInChildren<Collider2D>();
-        foreach (Collider2D col in colliders) col.enabled = false;
+        foreach (Collider2D col in colliders)
+        {
+            // 몸통 콜라이더까지 끄면 바닥을 뚫고 떨어지므로 판정용 트리거만 끈다
+            if (col.isTrigger) col.enabled = false;
+        }
 
         if (bossPattern != null) bossPattern.OnDie();
         if (animator != null) animator.SetTrigger(hashDie);

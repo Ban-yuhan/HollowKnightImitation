@@ -72,6 +72,7 @@ public class PlayerSkill : MonoBehaviour
     [SerializeField] private float SoulchargeTime = 1.5f;
     private float SoulChargeTimer = 0f;
     public bool isChargingSoul = false;
+    private bool fireOnRelease = false; // 짧게 누른 경우에만 키를 뗄 때 발사
 
     [SerializeField] private GameObject SouleExplosionPrefab;
     private float SoulExplosionTimer = -10f;
@@ -306,6 +307,7 @@ public class PlayerSkill : MonoBehaviour
     {
         if (Input.GetKey(KeyCode.UpArrow) || Input.GetKey(KeyCode.DownArrow))
         {
+            fireOnRelease = false;
             if (isChargingSoul)
             {
                 isChargingSoul = false;
@@ -317,6 +319,7 @@ public class PlayerSkill : MonoBehaviour
         if (Input.GetKeyDown(SoulKey))
         {
             SoulChargeTimer = 0f;
+            fireOnRelease = true;
         }
 
         if (Input.GetKey(SoulKey) && movement != null && movement.GetIsGrounded() && UnlockFocus)
@@ -329,6 +332,7 @@ public class PlayerSkill : MonoBehaviour
 
             isChargingSoul = true;
             SoulChargeTimer += Time.deltaTime;
+            if (SoulChargeTimer >= 0.2f) fireOnRelease = false;
             if (rb != null) rb.linearVelocity = Vector2.zero;
 
             if (SoulChargeTimer >= SoulchargeTime)
@@ -344,11 +348,12 @@ public class PlayerSkill : MonoBehaviour
 
         if (Input.GetKeyUp(SoulKey))
         {
-            if (SoulChargeTimer < 0.2f && canFire && HasEnoughSoul(skillSoulCost))
+            if (fireOnRelease && canFire && HasEnoughSoul(skillSoulCost))
             {
                 FireSpirit();
             }
 
+            fireOnRelease = false;
             isChargingSoul = false;
             SoulChargeTimer = 0f;
         }

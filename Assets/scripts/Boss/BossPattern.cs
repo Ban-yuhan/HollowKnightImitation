@@ -120,6 +120,7 @@ public class BossPattern : MonoBehaviour
         if (rb != null)
         {
             rb.linearVelocity = Vector2.zero;
+            rb.excludeLayers = ~GroundMask; // 시체는 바닥하고만 충돌
         }
     }
 
