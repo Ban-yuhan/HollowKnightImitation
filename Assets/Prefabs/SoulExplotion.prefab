@@ -137,5 +137,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ee36c28d139af7a4abc88e985556dc15, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  damage: 10
-  duration: 0.2
+  damage: 20
+  duration: 0.42
+  explosionFrames:
+  - {fileID: -8572007236534310871, guid: 0e1a5773815f33048a48a425c474e2a7, type: 3}
+  - {fileID: 3523133922184283522, guid: 0e1a5773815f33048a48a425c474e2a7, type: 3}
+  - {fileID: -4541198041249489573, guid: 0e1a5773815f33048a48a425c474e2a7, type: 3}
+  - {fileID: -7305905804151380348, guid: 0e1a5773815f33048a48a425c474e2a7, type: 3}
+  - {fileID: 6625795379782683267, guid: 0e1a5773815f33048a48a425c474e2a7, type: 3}
+  - {fileID: 5146216200266929342, guid: 0e1a5773815f33048a48a425c474e2a7, type: 3}
+  ringFrames:
+  - {fileID: -5600210491334539668, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
+  wispFrames:
+  - {fileID: -2441125200800004624, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
+  hitTicks: 3

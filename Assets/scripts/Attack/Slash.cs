@@ -28,6 +28,7 @@ public class Slash : MonoBehaviour
 
     private Transform followTarget;
     private Vector3 followOffset;
+    private float? minWorldY;
     private Vector3 baseScale;
     private Color baseColor = Color.white;
     private float elapsed = 0f;
@@ -70,10 +71,11 @@ public class Slash : MonoBehaviour
     /// <summary>
     /// 플레이어를 따라다니며 궤적이 자연스럽게 이어지도록 초기화한다.
     /// </summary>
-    public void Initialize(Transform target, Vector3 worldOffset, bool flipVertical = false)
+    public void Initialize(Transform target, Vector3 worldOffset, bool flipVertical = false, float? minClampWorldY = null)
     {
         followTarget = target;
         followOffset = worldOffset;
+        minWorldY = minClampWorldY;
         baseScale = transform.localScale;
 
         if (flipVertical && sr != null)
@@ -83,7 +85,9 @@ public class Slash : MonoBehaviour
 
         if (followTarget != null)
         {
-            transform.position = followTarget.position + followOffset;
+            Vector3 pos = followTarget.position + followOffset;
+            if (minWorldY.HasValue) pos.y = Mathf.Max(pos.y, minWorldY.Value);
+            transform.position = pos;
         }
     }
 
@@ -93,7 +97,9 @@ public class Slash : MonoBehaviour
 
         if (followTarget != null)
         {
-            transform.position = followTarget.position + followOffset;
+            Vector3 pos = followTarget.position + followOffset;
+            if (minWorldY.HasValue) pos.y = Mathf.Max(pos.y, minWorldY.Value);
+            transform.position = pos;
         }
 
         if (!hitboxDisabled && elapsed >= hitboxDuration)
@@ -138,9 +144,13 @@ public class Slash : MonoBehaviour
             return;
         }
 
-        // 1. 가시(ReturnThorn)를 쳤을 때 -> 소울 충전 안 함
+        // 1. 가시(ReturnThorn)를 쳤을 때 -> 소울 충전 안 함, 포고 스파크 연출
         if (collision.CompareTag("ReturnThorn"))
         {
+            if (movement != null && movement.isDownAttack)
+            {
+                SpawnPogoEffect(collision.ClosestPoint(transform.position), isMetallic: true);
+            }
             OnHitSuccess?.Invoke();
             return;
         }
@@ -166,7 +176,11 @@ public class Slash : MonoBehaviour
                 playerSkill.AddSoul(1);
             }
 
-            if (movement != null && !movement.isDownAttack)
+            if (movement != null && movement.isDownAttack)
+            {
+                SpawnPogoEffect(collision.ClosestPoint(transform.position), isMetallic: false);
+            }
+            else if (movement != null)
             {
                 movement.HitSucess = true;
                 float dirX = collision.transform.position.x - transform.position.x > 0 ? -1 : 1;
@@ -174,6 +188,67 @@ public class Slash : MonoBehaviour
             }
 
             OnHitSuccess?.Invoke();
+        }
+    }
+
+    private void SpawnPogoEffect(Vector3 contactPoint, bool isMetallic)
+    {
+        Color sparkColor = isMetallic
+            ? new Color(0.95f, 0.98f, 1f, 1f)
+            : new Color(1f, 0.96f, 0.88f, 0.95f);
+
+        if (parryFrames != null && parryFrames.Length > 0)
+        {
+            // 중심 충격 섬광
+            OneShotVfx.Spawn(
+                parryFrames,
+                contactPoint,
+                UnityEngine.Random.Range(-18f, 18f),
+                Vector2.one * 0.42f,
+                Vector2.one * (isMetallic ? 1.15f : 0.95f),
+                0.15f,
+                sparkColor,
+                6);
+
+            // 할로우 나이트 포고 특유의 대각선 튕김 스파크 2줄기
+            for (int i = -1; i <= 1; i += 2)
+            {
+                Vector2 vel = new Vector2(i * UnityEngine.Random.Range(3.2f, 5.4f), UnityEngine.Random.Range(2.4f, 4.2f));
+                OneShotVfx.Spawn(
+                    parryFrames,
+                    contactPoint,
+                    i * 35f,
+                    new Vector2(0.32f, 0.14f),
+                    new Vector2(0.08f, 0.04f),
+                    0.18f,
+                    sparkColor,
+                    6,
+                    vel);
+            }
+        }
+        else if (slashFrames != null && slashFrames.Length > 0)
+        {
+            OneShotVfx.Spawn(
+                new[] { slashFrames[0] },
+                contactPoint,
+                UnityEngine.Random.Range(-25f, 25f),
+                Vector2.one * 0.25f,
+                Vector2.one * 0.55f,
+                0.12f,
+                sparkColor,
+                6);
+        }
+
+        if (Camera.main != null)
+        {
+            if (isMetallic && parrySound != null)
+            {
+                AudioSource.PlayClipAtPoint(parrySound, Camera.main.transform.position, 0.7f);
+            }
+            if (Camera.main.TryGetComponent(out CameraFollow2D cameraFollow))
+            {
+                cameraFollow.TriggerShake(0.06f, 0.06f);
+            }
         }
     }
 

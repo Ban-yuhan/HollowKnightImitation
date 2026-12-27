@@ -13,6 +13,7 @@ public class PlayerAnimator : MonoBehaviour
     [SerializeField] private string paramAttack1 = "Attack1";
     [SerializeField] private string paramAttack2 = "Attack2";
     [SerializeField] private string paramUpAttack = "UpAttack";
+    [SerializeField] private string paramDownAttack = "DownAttack";
     [SerializeField] private string paramisAttacking = "isAttacking";
     [SerializeField] private string paramUpAttacking = "UpAttacking";
     [SerializeField] private string paramFocusing = "IsFocusing";
@@ -48,6 +49,7 @@ public class PlayerAnimator : MonoBehaviour
     private int hashAttack1;
     private int hashAttack2;
     private int hashUpAttack;
+    private int hashDownAttack;
     private int hashIsAttacking;
     private int hashUpAttacking;
     private int hashFocusing;
@@ -56,12 +58,85 @@ public class PlayerAnimator : MonoBehaviour
     private int hashMotion;
 
     // 애니메이터의 Motion 파라미터 값과 순서가 같아야 한다
-    private enum Motion { None, WallSlide, DoubleJump, Land, Hurt }
+    private enum Motion
+    {
+        None = 0,
+        WallSlide = 1,
+        DoubleJump = 2,
+        Land = 3,
+        Hurt = 4,
+        FireSpirit = 5,
+        SoulExplosion = 6,
+        CryDashCharge = 7,
+        CryDash = 8,
+        GreatSlash = 9,
+        CycloneSlash = 10,
+        DashSlash = 11,
+        CryDashImpact = 12
+    }
     private Motion timedMotion = Motion.None;
     private float timedMotionUntil;
     private bool wasGrounded = true;
 
     private PlayerHealth playerHealth;
+
+    private void OnEnable()
+    {
+        if (skill == null) skill = GetComponent<PlayerSkill>();
+        if (skill != null)
+        {
+            skill.OnFireSpiritCast += HandleFireSpiritCast;
+            skill.OnSoulExplosionCast += HandleSoulExplosionCast;
+            skill.OnNailArtTriggered += HandleNailArtTriggered;
+            skill.OnCrystalDashImpact += HandleCrystalDashImpact;
+        }
+    }
+
+    private void OnDisable()
+    {
+        if (skill != null)
+        {
+            skill.OnFireSpiritCast -= HandleFireSpiritCast;
+            skill.OnSoulExplosionCast -= HandleSoulExplosionCast;
+            skill.OnNailArtTriggered -= HandleNailArtTriggered;
+            skill.OnCrystalDashImpact -= HandleCrystalDashImpact;
+        }
+    }
+
+    private void HandleCrystalDashImpact(Vector3 hitPoint, float dir)
+    {
+        ResetAttackStates();
+        StartTimedMotion(Motion.CryDashImpact, 0.25f);
+    }
+
+    private void HandleFireSpiritCast()
+    {
+        ResetAttackStates();
+        StartTimedMotion(Motion.FireSpirit, 0.28f);
+    }
+
+    private void HandleSoulExplosionCast()
+    {
+        ResetAttackStates();
+        StartTimedMotion(Motion.SoulExplosion, 0.42f);
+    }
+
+    private void HandleNailArtTriggered(NailArtSlash.ArtType type)
+    {
+        ResetAttackStates();
+        switch (type)
+        {
+            case NailArtSlash.ArtType.GreatSlash:
+                StartTimedMotion(Motion.GreatSlash, 0.35f);
+                break;
+            case NailArtSlash.ArtType.CycloneSlash:
+                StartTimedMotion(Motion.CycloneSlash, 0.55f);
+                break;
+            case NailArtSlash.ArtType.DashSlash:
+                StartTimedMotion(Motion.DashSlash, 0.31f);
+                break;
+        }
+    }
 
     private void Awake()
     {
@@ -82,6 +157,7 @@ public class PlayerAnimator : MonoBehaviour
         hashAttack1 = Animator.StringToHash(paramAttack1);
         hashAttack2 = Animator.StringToHash(paramAttack2);
         hashUpAttack = Animator.StringToHash(paramUpAttack);
+        hashDownAttack = Animator.StringToHash(paramDownAttack);
         hashIsAttacking = Animator.StringToHash(paramisAttacking);
         hashUpAttacking = Animator.StringToHash(paramUpAttacking);
         hashFocusing = Animator.StringToHash(paramFocusing);
@@ -132,13 +208,14 @@ public class PlayerAnimator : MonoBehaviour
         Falling = !suppressLocomotion && !animGrounded && !Jumping;
 
         Motion motion = ResolveMotion(animGrounded, horizontalSpeed, velocity.y, suppressLocomotion);
-        if (motion == Motion.WallSlide || motion == Motion.DoubleJump || motion == Motion.Hurt)
+        if (motion != Motion.None && motion != Motion.Land)
         {
             Jumping = false;
             Falling = false;
+            horizontalSpeed = 0f;
         }
 
-        ApplyAnimatorParams(horizontalSpeed, Jumping, Falling, isFocusing, isDashing && motion != Motion.Hurt, motion);
+        ApplyAnimatorParams(horizontalSpeed, Jumping, Falling, isFocusing, isDashing && motion != Motion.Hurt && motion != Motion.DashSlash, motion);
 
         if (Input.GetKeyDown(attackKey) && canAttack && CanTriggerAttack())
         {
@@ -167,6 +244,20 @@ public class PlayerAnimator : MonoBehaviour
 
         if (Time.time >= timedMotionUntil) timedMotion = Motion.None;
         if (timedMotion == Motion.Hurt) return Motion.Hurt;
+
+        if (skill != null)
+        {
+            if (skill.isCryDashing) return Motion.CryDash;
+            if (skill.isChargingCryDash) return Motion.CryDashCharge;
+        }
+
+        // 시전 / 대못 기술 / 크리스탈 충돌 단발 모션은 완료될 때까지 유지
+        if (timedMotion == Motion.FireSpirit || timedMotion == Motion.SoulExplosion ||
+            timedMotion == Motion.GreatSlash || timedMotion == Motion.CycloneSlash ||
+            timedMotion == Motion.DashSlash || timedMotion == Motion.CryDashImpact)
+        {
+            return timedMotion;
+        }
 
         bool wallSliding = !grounded && velocityY <= 0.2f && movement != null && movement.GetIsWallslide();
         if (suppressed || wallSliding
@@ -204,7 +295,16 @@ public class PlayerAnimator : MonoBehaviour
             attackAudioSource.PlayOneShot(attackSound);
         }
 
-        if (Input.GetKey(KeyCode.UpArrow))
+        if (Input.GetKey(KeyCode.DownArrow) && movement != null && !movement.GetIsGrounded())
+        {
+            isUpAttacking = false;
+            if (animator != null)
+            {
+                animator.SetBool(hashUpAttacking, false);
+                animator.SetTrigger(hashDownAttack);
+            }
+        }
+        else if (Input.GetKey(KeyCode.UpArrow))
         {
             isUpAttacking = true;
             if (animator != null)

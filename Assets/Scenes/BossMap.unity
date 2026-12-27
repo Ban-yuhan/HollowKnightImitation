@@ -24798,6 +24798,7 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
+  - component: {fileID: 1438670601}
   - component: {fileID: 1438670520}
   - component: {fileID: 1438670519}
   - component: {fileID: 1438670518}
@@ -24932,9 +24933,9 @@ MonoBehaviour:
   currentSoul: 12
   skillSoulCost: 4
   InfiniteSoulStack: 0
-  UnlockSpinSlash: 0
-  UnlockDashAttack: 0
-  UnlockChargeAttack: 0
+  UnlockSpinSlash: 1
+  UnlockDashAttack: 1
+  UnlockChargeAttack: 1
   UnlockFocus: 1
   UnlockFireSpirits: 1
   UnlockFallAttack: 1
@@ -24950,6 +24951,12 @@ MonoBehaviour:
   ChargeThreshould: 0.5
   isChargingX: 0
   SpinSlashPrefab: {fileID: 0}
+  nailArtSlashFrames:
+  - {fileID: 3642443501983656161, guid: c1315ea4cb331fd4090c06a7ce4e71d5, type: 3}
+  - {fileID: -6563717788839825837, guid: c1315ea4cb331fd4090c06a7ce4e71d5, type: 3}
+  - {fileID: -5404637249490631354, guid: c1315ea4cb331fd4090c06a7ce4e71d5, type: 3}
+  dashSlashSprite: {fileID: 3968895157970930342, guid: c1315ea4cb331fd4090c06a7ce4e71d5, type: 3}
+  chargeReadySprite: {fileID: -2441125200800004624, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
   DashSpeed: 40
   DashKey: 99
   isDash: 0
@@ -25406,6 +25413,7 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
+  - component: {fileID: 1454096799}
   - component: {fileID: 1454096755}
   - component: {fileID: 1454096754}
   - component: {fileID: 1454096757}
@@ -25546,6 +25554,9 @@ MonoBehaviour:
   maxX: 45
   wavePrefab: {fileID: 7748264600273959437, guid: f27f3f1457836c44ca8f87326edb4745, type: 3}
   waveSpawnPoint: {fileID: 550777070}
+  fallingRockSprite: {fileID: 21300000, guid: f6ed0be290ba930428a674b89b955b1b, type: 3}
+  rockSpawnHeight: 7.4
+  arenaRightCap: 44.5
   Player: {fileID: 1438670520}
   Footpoint: {fileID: 1226622950}
   GroundMask:
@@ -28313,6 +28324,23 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &1454096799
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1454096751}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c1e74f92a8304d569b2c1a7e8f34d902, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  flashSprite: {fileID: -5474518469239916562, guid: b22b4ecf643bbc647949b9c65927198b, type: 3}
+  dropletSprite: {fileID: 3159628395646094052, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
+  headLocalOffset: {x: 1.05, y: -0.35}
+  dropletCount: 10
+  hitStopDuration: 0.045
 --- !u!1 &910000001
 GameObject:
   m_ObjectHideFlags: 0
@@ -28396,10 +28424,6 @@ Transform:
   - {fileID: 910000254}
   - {fileID: 910000257}
   - {fileID: 910000260}
-  - {fileID: 910000263}
-  - {fileID: 910000266}
-  - {fileID: 910000269}
-  - {fileID: 910000272}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &910000100
@@ -28413,7 +28437,7 @@ GameObject:
   - component: {fileID: 910000101}
   - component: {fileID: 910000102}
   m_Layer: 0
-  m_Name: BackCol_Corr1
+  m_Name: PalaceDeepBackdrop
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -28428,8 +28452,8 @@ Transform:
   m_GameObject: {fileID: 910000100}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 8.2, y: 3.15, z: 0}
-  m_LocalScale: {x: 0.85, y: 1.38, z: 1}
+  m_LocalPosition: {x: 24, y: 6.5, z: 0}
+  m_LocalScale: {x: 156.25, y: 56.25, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 910000002}
@@ -28477,9 +28501,9 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: -9
-  m_Sprite: {fileID: 4907504230564479014, guid: 00dc3d9208783044bb9553cc5c3b773c, type: 3}
-  m_Color: {r: 0.28, g: 0.31, b: 0.4, a: 0.85}
+  m_SortingOrder: -12
+  m_Sprite: {fileID: 2307283782935263287, guid: 199db8f6d74fae846a6db7c9b59d21ac, type: 3}
+  m_Color: {r: 0.08, g: 0.09, b: 0.13, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -28500,7 +28524,7 @@ GameObject:
   - component: {fileID: 910000104}
   - component: {fileID: 910000105}
   m_Layer: 0
-  m_Name: BackCol_Corr2
+  m_Name: BackCol_Corr1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -28515,8 +28539,8 @@ Transform:
   m_GameObject: {fileID: 910000103}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 14.8, y: 3.15, z: 0}
-  m_LocalScale: {x: 0.85, y: 1.38, z: 1}
+  m_LocalPosition: {x: 7.6, y: 3.6, z: 0}
+  m_LocalScale: {x: 0.85, y: 1.54, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 910000002}
@@ -28564,9 +28588,9 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: -9
+  m_SortingOrder: -10
   m_Sprite: {fileID: 4907504230564479014, guid: 00dc3d9208783044bb9553cc5c3b773c, type: 3}
-  m_Color: {r: 0.28, g: 0.31, b: 0.4, a: 0.85}
+  m_Color: {r: 0.24, g: 0.27, b: 0.36, a: 0.9}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -28587,7 +28611,7 @@ GameObject:
   - component: {fileID: 910000107}
   - component: {fileID: 910000108}
   m_Layer: 0
-  m_Name: BackCol_Corr3
+  m_Name: BackCol_Corr2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -28602,8 +28626,8 @@ Transform:
   m_GameObject: {fileID: 910000106}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 21.4, y: 3.15, z: 0}
-  m_LocalScale: {x: 0.85, y: 1.38, z: 1}
+  m_LocalPosition: {x: 14.3, y: 3.6, z: 0}
+  m_LocalScale: {x: 0.85, y: 1.54, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 910000002}
@@ -28651,9 +28675,9 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: -9
+  m_SortingOrder: -10
   m_Sprite: {fileID: 4907504230564479014, guid: 00dc3d9208783044bb9553cc5c3b773c, type: 3}
-  m_Color: {r: 0.28, g: 0.31, b: 0.4, a: 0.85}
+  m_Color: {r: 0.24, g: 0.27, b: 0.36, a: 0.9}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -28674,7 +28698,7 @@ GameObject:
   - component: {fileID: 910000110}
   - component: {fileID: 910000111}
   m_Layer: 0
-  m_Name: BackCol_Arena1
+  m_Name: BackCol_Corr3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -28689,8 +28713,8 @@ Transform:
   m_GameObject: {fileID: 910000109}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 31.8, y: 3.15, z: 0}
-  m_LocalScale: {x: 0.88, y: 1.38, z: 1}
+  m_LocalPosition: {x: 21, y: 3.6, z: 0}
+  m_LocalScale: {x: 0.85, y: 1.54, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 910000002}
@@ -28738,9 +28762,9 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: -9
+  m_SortingOrder: -10
   m_Sprite: {fileID: 4907504230564479014, guid: 00dc3d9208783044bb9553cc5c3b773c, type: 3}
-  m_Color: {r: 0.26, g: 0.29, b: 0.38, a: 0.88}
+  m_Color: {r: 0.24, g: 0.27, b: 0.36, a: 0.9}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -28761,7 +28785,7 @@ GameObject:
   - component: {fileID: 910000113}
   - component: {fileID: 910000114}
   m_Layer: 0
-  m_Name: BackCol_Arena2
+  m_Name: BackCol_Arena1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -28776,8 +28800,8 @@ Transform:
   m_GameObject: {fileID: 910000112}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 37, y: 3.15, z: 0}
-  m_LocalScale: {x: 0.88, y: 1.38, z: 1}
+  m_LocalPosition: {x: 31.5, y: 3.65, z: 0}
+  m_LocalScale: {x: 0.88, y: 1.56, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 910000002}
@@ -28825,9 +28849,9 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: -9
+  m_SortingOrder: -10
   m_Sprite: {fileID: 4907504230564479014, guid: 00dc3d9208783044bb9553cc5c3b773c, type: 3}
-  m_Color: {r: 0.26, g: 0.29, b: 0.38, a: 0.88}
+  m_Color: {r: 0.22, g: 0.25, b: 0.34, a: 0.92}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -28848,7 +28872,7 @@ GameObject:
   - component: {fileID: 910000116}
   - component: {fileID: 910000117}
   m_Layer: 0
-  m_Name: BackCol_Arena3
+  m_Name: BackCol_Arena2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -28863,8 +28887,8 @@ Transform:
   m_GameObject: {fileID: 910000115}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 42.2, y: 3.15, z: 0}
-  m_LocalScale: {x: 0.88, y: 1.38, z: 1}
+  m_LocalPosition: {x: 37, y: 3.65, z: 0}
+  m_LocalScale: {x: 0.88, y: 1.56, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 910000002}
@@ -28912,9 +28936,9 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: -9
+  m_SortingOrder: -10
   m_Sprite: {fileID: 4907504230564479014, guid: 00dc3d9208783044bb9553cc5c3b773c, type: 3}
-  m_Color: {r: 0.26, g: 0.29, b: 0.38, a: 0.88}
+  m_Color: {r: 0.22, g: 0.25, b: 0.34, a: 0.92}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -28935,7 +28959,7 @@ GameObject:
   - component: {fileID: 910000119}
   - component: {fileID: 910000120}
   m_Layer: 0
-  m_Name: PalaceFan_ArenaC
+  m_Name: BackCol_Arena3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -28950,8 +28974,8 @@ Transform:
   m_GameObject: {fileID: 910000118}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 37, y: 5.8, z: 0}
-  m_LocalScale: {x: 1.28, y: 1.25, z: 1}
+  m_LocalPosition: {x: 42.5, y: 3.65, z: 0}
+  m_LocalScale: {x: 0.88, y: 1.56, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 910000002}
@@ -28999,9 +29023,9 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: -9
-  m_Sprite: {fileID: -3569769815883354121, guid: ebb2f5dc2c35ff14f9e6a6b109238ab8, type: 3}
-  m_Color: {r: 0.34, g: 0.38, b: 0.48, a: 0.9}
+  m_SortingOrder: -10
+  m_Sprite: {fileID: 4907504230564479014, guid: 00dc3d9208783044bb9553cc5c3b773c, type: 3}
+  m_Color: {r: 0.22, g: 0.25, b: 0.34, a: 0.92}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -29022,7 +29046,7 @@ GameObject:
   - component: {fileID: 910000122}
   - component: {fileID: 910000123}
   m_Layer: 0
-  m_Name: PalaceArch_Corr1
+  m_Name: PalaceFan_ArenaC
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -29037,8 +29061,8 @@ Transform:
   m_GameObject: {fileID: 910000121}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 7.5, y: 6.7, z: 0}
-  m_LocalScale: {x: 0.92, y: 0.95, z: 1}
+  m_LocalPosition: {x: 37, y: 5.9, z: 0}
+  m_LocalScale: {x: 1.28, y: 1.25, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 910000002}
@@ -29086,9 +29110,9 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: -8
-  m_Sprite: {fileID: 3363660393956020154, guid: b2f8deb23f4b8fa49abbd82c81e67e21, type: 3}
-  m_Color: {r: 0.42, g: 0.46, b: 0.57, a: 1}
+  m_SortingOrder: -9
+  m_Sprite: {fileID: -3569769815883354121, guid: ebb2f5dc2c35ff14f9e6a6b109238ab8, type: 3}
+  m_Color: {r: 0.32, g: 0.36, b: 0.46, a: 0.92}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -29109,7 +29133,7 @@ GameObject:
   - component: {fileID: 910000125}
   - component: {fileID: 910000126}
   m_Layer: 0
-  m_Name: PalaceArch_Corr2
+  m_Name: PalaceCurtain_ArenaL
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -29124,8 +29148,8 @@ Transform:
   m_GameObject: {fileID: 910000124}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 14.3, y: 6.7, z: 0}
-  m_LocalScale: {x: 0.92, y: 0.95, z: 1}
+  m_LocalPosition: {x: 28.4, y: 3.35, z: 0}
+  m_LocalScale: {x: 0.85, y: 1.46, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 910000002}
@@ -29174,9 +29198,9 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: -8
-  m_Sprite: {fileID: 3363660393956020154, guid: b2f8deb23f4b8fa49abbd82c81e67e21, type: 3}
-  m_Color: {r: 0.42, g: 0.46, b: 0.57, a: 1}
-  m_FlipX: 0
+  m_Sprite: {fileID: -6043982530253534351, guid: bca17631a22322b45b03ad5065a708d3, type: 3}
+  m_Color: {r: 0.34, g: 0.37, b: 0.48, a: 0.94}
+  m_FlipX: 1
   m_FlipY: 0
   m_DrawMode: 0
   m_Size: {x: 1, y: 1}
@@ -29196,7 +29220,7 @@ GameObject:
   - component: {fileID: 910000128}
   - component: {fileID: 910000129}
   m_Layer: 0
-  m_Name: PalaceArch_Corr3
+  m_Name: PalaceCurtain_ArenaR
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -29211,8 +29235,8 @@ Transform:
   m_GameObject: {fileID: 910000127}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 21.1, y: 6.7, z: 0}
-  m_LocalScale: {x: 0.92, y: 0.95, z: 1}
+  m_LocalPosition: {x: 45.6, y: 3.35, z: 0}
+  m_LocalScale: {x: 0.85, y: 1.46, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 910000002}
@@ -29261,8 +29285,8 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: -8
-  m_Sprite: {fileID: 3363660393956020154, guid: b2f8deb23f4b8fa49abbd82c81e67e21, type: 3}
-  m_Color: {r: 0.42, g: 0.46, b: 0.57, a: 1}
+  m_Sprite: {fileID: -6043982530253534351, guid: bca17631a22322b45b03ad5065a708d3, type: 3}
+  m_Color: {r: 0.34, g: 0.37, b: 0.48, a: 0.94}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -29283,7 +29307,7 @@ GameObject:
   - component: {fileID: 910000131}
   - component: {fileID: 910000132}
   m_Layer: 0
-  m_Name: PalaceArch_ArenaL
+  m_Name: TatteredBanner_C1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -29298,8 +29322,8 @@ Transform:
   m_GameObject: {fileID: 910000130}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 31.2, y: 6.95, z: 0}
-  m_LocalScale: {x: 0.86, y: 0.95, z: 1}
+  m_LocalPosition: {x: 10.9, y: 5.45, z: 0}
+  m_LocalScale: {x: 0.82, y: 0.98, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 910000002}
@@ -29348,8 +29372,8 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: -8
-  m_Sprite: {fileID: 3363660393956020154, guid: b2f8deb23f4b8fa49abbd82c81e67e21, type: 3}
-  m_Color: {r: 0.44, g: 0.48, b: 0.6, a: 1}
+  m_Sprite: {fileID: 1024226415114158248, guid: 193ea274eaa3bc848bf7dbcdd5bb6c25, type: 3}
+  m_Color: {r: 0.46, g: 0.5, b: 0.62, a: 0.92}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -29370,7 +29394,7 @@ GameObject:
   - component: {fileID: 910000134}
   - component: {fileID: 910000135}
   m_Layer: 0
-  m_Name: PalaceArch_ArenaC
+  m_Name: TatteredBanner_C2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -29385,8 +29409,8 @@ Transform:
   m_GameObject: {fileID: 910000133}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 37, y: 7.05, z: 0}
-  m_LocalScale: {x: 0.96, y: 1, z: 1}
+  m_LocalPosition: {x: 17.7, y: 5.5, z: 0}
+  m_LocalScale: {x: 0.8, y: 0.95, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 910000002}
@@ -29435,9 +29459,9 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: -8
-  m_Sprite: {fileID: 3363660393956020154, guid: b2f8deb23f4b8fa49abbd82c81e67e21, type: 3}
-  m_Color: {r: 0.48, g: 0.53, b: 0.65, a: 1}
-  m_FlipX: 0
+  m_Sprite: {fileID: -2252805733768953543, guid: 4b108dc91f45112418a8c6d07216c053, type: 3}
+  m_Color: {r: 0.44, g: 0.48, b: 0.58, a: 0.9}
+  m_FlipX: 1
   m_FlipY: 0
   m_DrawMode: 0
   m_Size: {x: 1, y: 1}
@@ -29457,7 +29481,7 @@ GameObject:
   - component: {fileID: 910000137}
   - component: {fileID: 910000138}
   m_Layer: 0
-  m_Name: PalaceArch_ArenaR
+  m_Name: TatteredBanner_AL
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -29472,8 +29496,8 @@ Transform:
   m_GameObject: {fileID: 910000136}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 42.8, y: 6.95, z: 0}
-  m_LocalScale: {x: 0.86, y: 0.95, z: 1}
+  m_LocalPosition: {x: 33.8, y: 5.6, z: 0}
+  m_LocalScale: {x: 0.88, y: 1.02, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 910000002}
@@ -29522,8 +29546,8 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: -8
-  m_Sprite: {fileID: 3363660393956020154, guid: b2f8deb23f4b8fa49abbd82c81e67e21, type: 3}
-  m_Color: {r: 0.44, g: 0.48, b: 0.6, a: 1}
+  m_Sprite: {fileID: 1024226415114158248, guid: 193ea274eaa3bc848bf7dbcdd5bb6c25, type: 3}
+  m_Color: {r: 0.48, g: 0.52, b: 0.64, a: 0.94}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -29544,7 +29568,7 @@ GameObject:
   - component: {fileID: 910000140}
   - component: {fileID: 910000141}
   m_Layer: 0
-  m_Name: PalaceCrest_ArenaC
+  m_Name: TatteredBanner_AR
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -29559,8 +29583,8 @@ Transform:
   m_GameObject: {fileID: 910000139}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 37, y: 5.15, z: 0}
-  m_LocalScale: {x: 1.1, y: 1.1, z: 1}
+  m_LocalPosition: {x: 40.2, y: 5.6, z: 0}
+  m_LocalScale: {x: 0.88, y: 1.02, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 910000002}
@@ -29608,10 +29632,10 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: -7
-  m_Sprite: {fileID: -5170683225319465729, guid: 58d1622b61283ab40a3bfe797a02fc58, type: 3}
-  m_Color: {r: 0.52, g: 0.57, b: 0.68, a: 0.92}
-  m_FlipX: 0
+  m_SortingOrder: -8
+  m_Sprite: {fileID: 1024226415114158248, guid: 193ea274eaa3bc848bf7dbcdd5bb6c25, type: 3}
+  m_Color: {r: 0.48, g: 0.52, b: 0.64, a: 0.94}
+  m_FlipX: 1
   m_FlipY: 0
   m_DrawMode: 0
   m_Size: {x: 1, y: 1}
@@ -29631,7 +29655,7 @@ GameObject:
   - component: {fileID: 910000143}
   - component: {fileID: 910000144}
   m_Layer: 0
-  m_Name: PalaceCol_Corr1
+  m_Name: PalaceUpperVaultCap
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -29646,8 +29670,8 @@ Transform:
   m_GameObject: {fileID: 910000142}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 4.2, y: 2.65, z: 0}
-  m_LocalScale: {x: 1.06, y: 1.22, z: 1}
+  m_LocalPosition: {x: 24, y: 11.8, z: 0}
+  m_LocalScale: {x: 156.25, y: 23.44, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 910000002}
@@ -29695,9 +29719,9 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: -6
-  m_Sprite: {fileID: 4907504230564479014, guid: 00dc3d9208783044bb9553cc5c3b773c, type: 3}
-  m_Color: {r: 0.52, g: 0.57, b: 0.68, a: 1}
+  m_SortingOrder: -7
+  m_Sprite: {fileID: 2307283782935263287, guid: 199db8f6d74fae846a6db7c9b59d21ac, type: 3}
+  m_Color: {r: 0.05, g: 0.06, b: 0.09, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -29718,7 +29742,7 @@ GameObject:
   - component: {fileID: 910000146}
   - component: {fileID: 910000147}
   m_Layer: 0
-  m_Name: PalaceCol_Corr2
+  m_Name: PalaceArch_Corr1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -29733,8 +29757,8 @@ Transform:
   m_GameObject: {fileID: 910000145}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 10.9, y: 2.65, z: 0}
-  m_LocalScale: {x: 1.06, y: 1.22, z: 1}
+  m_LocalPosition: {x: 7.5, y: 6.95, z: 0}
+  m_LocalScale: {x: 0.94, y: 0.98, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 910000002}
@@ -29783,8 +29807,8 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: -6
-  m_Sprite: {fileID: 4907504230564479014, guid: 00dc3d9208783044bb9553cc5c3b773c, type: 3}
-  m_Color: {r: 0.52, g: 0.57, b: 0.68, a: 1}
+  m_Sprite: {fileID: 3363660393956020154, guid: b2f8deb23f4b8fa49abbd82c81e67e21, type: 3}
+  m_Color: {r: 0.42, g: 0.46, b: 0.58, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -29805,7 +29829,7 @@ GameObject:
   - component: {fileID: 910000149}
   - component: {fileID: 910000150}
   m_Layer: 0
-  m_Name: PalaceCol_Corr3
+  m_Name: PalaceArch_Corr2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -29820,8 +29844,8 @@ Transform:
   m_GameObject: {fileID: 910000148}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 17.7, y: 2.65, z: 0}
-  m_LocalScale: {x: 1.06, y: 1.22, z: 1}
+  m_LocalPosition: {x: 14.3, y: 6.95, z: 0}
+  m_LocalScale: {x: 0.94, y: 0.98, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 910000002}
@@ -29870,8 +29894,8 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: -6
-  m_Sprite: {fileID: 4907504230564479014, guid: 00dc3d9208783044bb9553cc5c3b773c, type: 3}
-  m_Color: {r: 0.52, g: 0.57, b: 0.68, a: 1}
+  m_Sprite: {fileID: 3363660393956020154, guid: b2f8deb23f4b8fa49abbd82c81e67e21, type: 3}
+  m_Color: {r: 0.42, g: 0.46, b: 0.58, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -29892,7 +29916,7 @@ GameObject:
   - component: {fileID: 910000152}
   - component: {fileID: 910000153}
   m_Layer: 0
-  m_Name: PalaceCol_Corr4
+  m_Name: PalaceArch_Corr3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -29907,8 +29931,8 @@ Transform:
   m_GameObject: {fileID: 910000151}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 24.5, y: 2.65, z: 0}
-  m_LocalScale: {x: 1.06, y: 1.22, z: 1}
+  m_LocalPosition: {x: 21.1, y: 6.95, z: 0}
+  m_LocalScale: {x: 0.94, y: 0.98, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 910000002}
@@ -29957,8 +29981,8 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: -6
-  m_Sprite: {fileID: 4907504230564479014, guid: 00dc3d9208783044bb9553cc5c3b773c, type: 3}
-  m_Color: {r: 0.52, g: 0.57, b: 0.68, a: 1}
+  m_Sprite: {fileID: 3363660393956020154, guid: b2f8deb23f4b8fa49abbd82c81e67e21, type: 3}
+  m_Color: {r: 0.42, g: 0.46, b: 0.58, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -29979,7 +30003,7 @@ GameObject:
   - component: {fileID: 910000155}
   - component: {fileID: 910000156}
   m_Layer: 0
-  m_Name: PalaceCol_ArenaL1
+  m_Name: PalaceArch_ArenaL
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -29994,8 +30018,8 @@ Transform:
   m_GameObject: {fileID: 910000154}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 29.2, y: 2.75, z: 0}
-  m_LocalScale: {x: 1.12, y: 1.25, z: 1}
+  m_LocalPosition: {x: 31.2, y: 7.1, z: 0}
+  m_LocalScale: {x: 0.88, y: 0.98, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 910000002}
@@ -30044,8 +30068,8 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: -6
-  m_Sprite: {fileID: 4907504230564479014, guid: 00dc3d9208783044bb9553cc5c3b773c, type: 3}
-  m_Color: {r: 0.54, g: 0.59, b: 0.71, a: 1}
+  m_Sprite: {fileID: 3363660393956020154, guid: b2f8deb23f4b8fa49abbd82c81e67e21, type: 3}
+  m_Color: {r: 0.44, g: 0.48, b: 0.6, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -30066,7 +30090,7 @@ GameObject:
   - component: {fileID: 910000158}
   - component: {fileID: 910000159}
   m_Layer: 0
-  m_Name: PalaceCol_ArenaL2
+  m_Name: PalaceArch_ArenaC
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -30081,8 +30105,8 @@ Transform:
   m_GameObject: {fileID: 910000157}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 33.8, y: 2.75, z: 0}
-  m_LocalScale: {x: 1.12, y: 1.25, z: 1}
+  m_LocalPosition: {x: 37, y: 7.15, z: 0}
+  m_LocalScale: {x: 0.96, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 910000002}
@@ -30131,8 +30155,8 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: -6
-  m_Sprite: {fileID: 4907504230564479014, guid: 00dc3d9208783044bb9553cc5c3b773c, type: 3}
-  m_Color: {r: 0.56, g: 0.62, b: 0.74, a: 1}
+  m_Sprite: {fileID: 3363660393956020154, guid: b2f8deb23f4b8fa49abbd82c81e67e21, type: 3}
+  m_Color: {r: 0.48, g: 0.53, b: 0.65, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -30153,7 +30177,7 @@ GameObject:
   - component: {fileID: 910000161}
   - component: {fileID: 910000162}
   m_Layer: 0
-  m_Name: PalaceCol_ArenaR2
+  m_Name: PalaceArch_ArenaR
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -30168,8 +30192,8 @@ Transform:
   m_GameObject: {fileID: 910000160}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 40.2, y: 2.75, z: 0}
-  m_LocalScale: {x: 1.12, y: 1.25, z: 1}
+  m_LocalPosition: {x: 42.8, y: 7.1, z: 0}
+  m_LocalScale: {x: 0.88, y: 0.98, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 910000002}
@@ -30218,8 +30242,8 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: -6
-  m_Sprite: {fileID: 4907504230564479014, guid: 00dc3d9208783044bb9553cc5c3b773c, type: 3}
-  m_Color: {r: 0.56, g: 0.62, b: 0.74, a: 1}
+  m_Sprite: {fileID: 3363660393956020154, guid: b2f8deb23f4b8fa49abbd82c81e67e21, type: 3}
+  m_Color: {r: 0.44, g: 0.48, b: 0.6, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -30240,7 +30264,7 @@ GameObject:
   - component: {fileID: 910000164}
   - component: {fileID: 910000165}
   m_Layer: 0
-  m_Name: PalaceCol_ArenaR1
+  m_Name: PalaceCol_Corr1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -30255,8 +30279,8 @@ Transform:
   m_GameObject: {fileID: 910000163}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 44.8, y: 2.75, z: 0}
-  m_LocalScale: {x: 1.12, y: 1.25, z: 1}
+  m_LocalPosition: {x: 4.2, y: 2.85, z: 0}
+  m_LocalScale: {x: 1.06, y: 1.29, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 910000002}
@@ -30304,9 +30328,9 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: -6
+  m_SortingOrder: -5
   m_Sprite: {fileID: 4907504230564479014, guid: 00dc3d9208783044bb9553cc5c3b773c, type: 3}
-  m_Color: {r: 0.54, g: 0.59, b: 0.71, a: 1}
+  m_Color: {r: 0.52, g: 0.57, b: 0.68, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -30327,7 +30351,7 @@ GameObject:
   - component: {fileID: 910000167}
   - component: {fileID: 910000168}
   m_Layer: 0
-  m_Name: PalaceCurtain_ArenaL
+  m_Name: PalaceCol_Corr2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -30342,8 +30366,8 @@ Transform:
   m_GameObject: {fileID: 910000166}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 28.3, y: 2.85, z: 0}
-  m_LocalScale: {x: 0.82, y: 1.3, z: 1}
+  m_LocalPosition: {x: 10.9, y: 2.85, z: 0}
+  m_LocalScale: {x: 1.06, y: 1.29, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 910000002}
@@ -30392,9 +30416,9 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: -5
-  m_Sprite: {fileID: -6043982530253534351, guid: bca17631a22322b45b03ad5065a708d3, type: 3}
-  m_Color: {r: 0.38, g: 0.41, b: 0.52, a: 0.9}
-  m_FlipX: 1
+  m_Sprite: {fileID: 4907504230564479014, guid: 00dc3d9208783044bb9553cc5c3b773c, type: 3}
+  m_Color: {r: 0.52, g: 0.57, b: 0.68, a: 1}
+  m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
   m_Size: {x: 1, y: 1}
@@ -30414,7 +30438,7 @@ GameObject:
   - component: {fileID: 910000170}
   - component: {fileID: 910000171}
   m_Layer: 0
-  m_Name: PalaceCurtain_ArenaR
+  m_Name: PalaceCol_Corr3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -30429,8 +30453,8 @@ Transform:
   m_GameObject: {fileID: 910000169}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 45.7, y: 2.85, z: 0}
-  m_LocalScale: {x: 0.82, y: 1.3, z: 1}
+  m_LocalPosition: {x: 17.7, y: 2.85, z: 0}
+  m_LocalScale: {x: 1.06, y: 1.29, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 910000002}
@@ -30479,8 +30503,8 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: -5
-  m_Sprite: {fileID: -6043982530253534351, guid: bca17631a22322b45b03ad5065a708d3, type: 3}
-  m_Color: {r: 0.38, g: 0.41, b: 0.52, a: 0.9}
+  m_Sprite: {fileID: 4907504230564479014, guid: 00dc3d9208783044bb9553cc5c3b773c, type: 3}
+  m_Color: {r: 0.52, g: 0.57, b: 0.68, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -30501,7 +30525,7 @@ GameObject:
   - component: {fileID: 910000173}
   - component: {fileID: 910000174}
   m_Layer: 0
-  m_Name: TatteredBanner_C1
+  m_Name: PalaceCol_Corr4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -30516,8 +30540,8 @@ Transform:
   m_GameObject: {fileID: 910000172}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 10.9, y: 4.85, z: 0}
-  m_LocalScale: {x: 0.82, y: 0.92, z: 1}
+  m_LocalPosition: {x: 24.5, y: 2.85, z: 0}
+  m_LocalScale: {x: 1.06, y: 1.29, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 910000002}
@@ -30566,8 +30590,8 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: -5
-  m_Sprite: {fileID: 1024226415114158248, guid: 193ea274eaa3bc848bf7dbcdd5bb6c25, type: 3}
-  m_Color: {r: 0.5, g: 0.54, b: 0.66, a: 0.92}
+  m_Sprite: {fileID: 4907504230564479014, guid: 00dc3d9208783044bb9553cc5c3b773c, type: 3}
+  m_Color: {r: 0.52, g: 0.57, b: 0.68, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -30588,7 +30612,7 @@ GameObject:
   - component: {fileID: 910000176}
   - component: {fileID: 910000177}
   m_Layer: 0
-  m_Name: TatteredBanner_C2
+  m_Name: PalaceCol_ArenaL1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -30603,8 +30627,8 @@ Transform:
   m_GameObject: {fileID: 910000175}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 17.7, y: 4.9, z: 0}
-  m_LocalScale: {x: 0.8, y: 0.88, z: 1}
+  m_LocalPosition: {x: 29.2, y: 2.95, z: 0}
+  m_LocalScale: {x: 1.12, y: 1.32, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 910000002}
@@ -30653,9 +30677,9 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: -5
-  m_Sprite: {fileID: -2252805733768953543, guid: 4b108dc91f45112418a8c6d07216c053, type: 3}
-  m_Color: {r: 0.48, g: 0.52, b: 0.62, a: 0.9}
-  m_FlipX: 1
+  m_Sprite: {fileID: 4907504230564479014, guid: 00dc3d9208783044bb9553cc5c3b773c, type: 3}
+  m_Color: {r: 0.54, g: 0.59, b: 0.71, a: 1}
+  m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
   m_Size: {x: 1, y: 1}
@@ -30675,7 +30699,7 @@ GameObject:
   - component: {fileID: 910000179}
   - component: {fileID: 910000180}
   m_Layer: 0
-  m_Name: TatteredBanner_AL
+  m_Name: PalaceCol_ArenaL2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -30690,8 +30714,8 @@ Transform:
   m_GameObject: {fileID: 910000178}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 33.8, y: 5, z: 0}
-  m_LocalScale: {x: 0.88, y: 0.96, z: 1}
+  m_LocalPosition: {x: 33.8, y: 2.95, z: 0}
+  m_LocalScale: {x: 1.12, y: 1.32, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 910000002}
@@ -30740,8 +30764,8 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: -5
-  m_Sprite: {fileID: 1024226415114158248, guid: 193ea274eaa3bc848bf7dbcdd5bb6c25, type: 3}
-  m_Color: {r: 0.52, g: 0.56, b: 0.68, a: 0.94}
+  m_Sprite: {fileID: 4907504230564479014, guid: 00dc3d9208783044bb9553cc5c3b773c, type: 3}
+  m_Color: {r: 0.56, g: 0.62, b: 0.74, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -30762,7 +30786,7 @@ GameObject:
   - component: {fileID: 910000182}
   - component: {fileID: 910000183}
   m_Layer: 0
-  m_Name: TatteredBanner_AR
+  m_Name: PalaceCol_ArenaR2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -30777,8 +30801,8 @@ Transform:
   m_GameObject: {fileID: 910000181}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 40.2, y: 5, z: 0}
-  m_LocalScale: {x: 0.88, y: 0.96, z: 1}
+  m_LocalPosition: {x: 40.2, y: 2.95, z: 0}
+  m_LocalScale: {x: 1.12, y: 1.32, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 910000002}
@@ -30827,9 +30851,9 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: -5
-  m_Sprite: {fileID: 1024226415114158248, guid: 193ea274eaa3bc848bf7dbcdd5bb6c25, type: 3}
-  m_Color: {r: 0.52, g: 0.56, b: 0.68, a: 0.94}
-  m_FlipX: 1
+  m_Sprite: {fileID: 4907504230564479014, guid: 00dc3d9208783044bb9553cc5c3b773c, type: 3}
+  m_Color: {r: 0.56, g: 0.62, b: 0.74, a: 1}
+  m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
   m_Size: {x: 1, y: 1}
@@ -30849,7 +30873,7 @@ GameObject:
   - component: {fileID: 910000185}
   - component: {fileID: 910000186}
   m_Layer: 0
-  m_Name: AgedVine_Corr
+  m_Name: PalaceCol_ArenaR1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -30864,8 +30888,8 @@ Transform:
   m_GameObject: {fileID: 910000184}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 4.6, y: 5.65, z: 0}
-  m_LocalScale: {x: 0.92, y: 0.95, z: 1}
+  m_LocalPosition: {x: 44.8, y: 2.95, z: 0}
+  m_LocalScale: {x: 1.12, y: 1.32, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 910000002}
@@ -30914,8 +30938,8 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: -5
-  m_Sprite: {fileID: 21300000, guid: 2c7cc0b3d42063b4fb1d4577b94fd86a, type: 3}
-  m_Color: {r: 0.42, g: 0.47, b: 0.57, a: 0.85}
+  m_Sprite: {fileID: 4907504230564479014, guid: 00dc3d9208783044bb9553cc5c3b773c, type: 3}
+  m_Color: {r: 0.54, g: 0.59, b: 0.71, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -30936,7 +30960,7 @@ GameObject:
   - component: {fileID: 910000188}
   - component: {fileID: 910000189}
   m_Layer: 0
-  m_Name: AgedVine_ArenaL
+  m_Name: PalaceFence_C1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -30951,8 +30975,8 @@ Transform:
   m_GameObject: {fileID: 910000187}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 29.5, y: 5.8, z: 0}
-  m_LocalScale: {x: 0.92, y: 0.95, z: 1}
+  m_LocalPosition: {x: 7.5, y: -0.52, z: 0}
+  m_LocalScale: {x: 1.15, y: 1.1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 910000002}
@@ -31000,10 +31024,10 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: -5
-  m_Sprite: {fileID: 21300000, guid: 2c7cc0b3d42063b4fb1d4577b94fd86a, type: 3}
-  m_Color: {r: 0.42, g: 0.47, b: 0.57, a: 0.85}
-  m_FlipX: 1
+  m_SortingOrder: -4
+  m_Sprite: {fileID: 8147493362911836612, guid: 57b7a6d89c2d8d74db422613c593652b, type: 3}
+  m_Color: {r: 0.55, g: 0.6, b: 0.72, a: 1}
+  m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
   m_Size: {x: 1, y: 1}
@@ -31023,7 +31047,7 @@ GameObject:
   - component: {fileID: 910000191}
   - component: {fileID: 910000192}
   m_Layer: 0
-  m_Name: AgedVine_ArenaR
+  m_Name: PalaceFence_C2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -31038,8 +31062,8 @@ Transform:
   m_GameObject: {fileID: 910000190}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 44.5, y: 5.8, z: 0}
-  m_LocalScale: {x: 0.92, y: 0.95, z: 1}
+  m_LocalPosition: {x: 14.3, y: -0.52, z: 0}
+  m_LocalScale: {x: 1.15, y: 1.1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 910000002}
@@ -31087,9 +31111,9 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: -5
-  m_Sprite: {fileID: 21300000, guid: 2c7cc0b3d42063b4fb1d4577b94fd86a, type: 3}
-  m_Color: {r: 0.42, g: 0.47, b: 0.57, a: 0.85}
+  m_SortingOrder: -4
+  m_Sprite: {fileID: 8147493362911836612, guid: 57b7a6d89c2d8d74db422613c593652b, type: 3}
+  m_Color: {r: 0.55, g: 0.6, b: 0.72, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -31110,7 +31134,7 @@ GameObject:
   - component: {fileID: 910000194}
   - component: {fileID: 910000195}
   m_Layer: 0
-  m_Name: PalaceFence_C1
+  m_Name: PalaceFence_C3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -31125,7 +31149,7 @@ Transform:
   m_GameObject: {fileID: 910000193}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 7.5, y: -0.52, z: 0}
+  m_LocalPosition: {x: 21.1, y: -0.52, z: 0}
   m_LocalScale: {x: 1.15, y: 1.1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -31197,7 +31221,7 @@ GameObject:
   - component: {fileID: 910000197}
   - component: {fileID: 910000198}
   m_Layer: 0
-  m_Name: PalaceFence_C2
+  m_Name: PalaceFence_A1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -31212,8 +31236,8 @@ Transform:
   m_GameObject: {fileID: 910000196}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 14.3, y: -0.52, z: 0}
-  m_LocalScale: {x: 1.15, y: 1.1, z: 1}
+  m_LocalPosition: {x: 31.5, y: -0.52, z: 0}
+  m_LocalScale: {x: 1.18, y: 1.12, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 910000002}
@@ -31263,7 +31287,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -4
   m_Sprite: {fileID: 8147493362911836612, guid: 57b7a6d89c2d8d74db422613c593652b, type: 3}
-  m_Color: {r: 0.55, g: 0.6, b: 0.72, a: 1}
+  m_Color: {r: 0.58, g: 0.63, b: 0.74, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -31284,7 +31308,7 @@ GameObject:
   - component: {fileID: 910000200}
   - component: {fileID: 910000201}
   m_Layer: 0
-  m_Name: PalaceFence_C3
+  m_Name: PalaceFence_A2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -31299,8 +31323,8 @@ Transform:
   m_GameObject: {fileID: 910000199}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 21.1, y: -0.52, z: 0}
-  m_LocalScale: {x: 1.15, y: 1.1, z: 1}
+  m_LocalPosition: {x: 37, y: -0.52, z: 0}
+  m_LocalScale: {x: 1.18, y: 1.12, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 910000002}
@@ -31350,7 +31374,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -4
   m_Sprite: {fileID: 8147493362911836612, guid: 57b7a6d89c2d8d74db422613c593652b, type: 3}
-  m_Color: {r: 0.55, g: 0.6, b: 0.72, a: 1}
+  m_Color: {r: 0.58, g: 0.63, b: 0.74, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -31371,7 +31395,7 @@ GameObject:
   - component: {fileID: 910000203}
   - component: {fileID: 910000204}
   m_Layer: 0
-  m_Name: PalaceFence_A1
+  m_Name: PalaceFence_A3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -31386,7 +31410,7 @@ Transform:
   m_GameObject: {fileID: 910000202}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 31.5, y: -0.52, z: 0}
+  m_LocalPosition: {x: 42.5, y: -0.52, z: 0}
   m_LocalScale: {x: 1.18, y: 1.12, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -31458,7 +31482,7 @@ GameObject:
   - component: {fileID: 910000206}
   - component: {fileID: 910000207}
   m_Layer: 0
-  m_Name: PalaceFence_A2
+  m_Name: BrokenBench_Palace
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -31473,8 +31497,8 @@ Transform:
   m_GameObject: {fileID: 910000205}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 37, y: -0.52, z: 0}
-  m_LocalScale: {x: 1.18, y: 1.12, z: 1}
+  m_LocalPosition: {x: 14.3, y: -0.6, z: 0}
+  m_LocalScale: {x: 0.92, y: 0.92, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 910000002}
@@ -31486,354 +31510,6 @@ SpriteRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 910000205}
-  m_Enabled: 1
-  m_CastShadows: 0
-  m_ReceiveShadows: 0
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 0
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 0
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 0
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: -4
-  m_Sprite: {fileID: 8147493362911836612, guid: 57b7a6d89c2d8d74db422613c593652b, type: 3}
-  m_Color: {r: 0.58, g: 0.63, b: 0.74, a: 1}
-  m_FlipX: 0
-  m_FlipY: 0
-  m_DrawMode: 0
-  m_Size: {x: 1, y: 1}
-  m_AdaptiveModeThreshold: 0.5
-  m_SpriteTileMode: 0
-  m_WasSpriteAssigned: 1
-  m_MaskInteraction: 0
-  m_SpriteSortPoint: 0
---- !u!1 &910000208
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 910000209}
-  - component: {fileID: 910000210}
-  m_Layer: 0
-  m_Name: PalaceFence_A3
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &910000209
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 910000208}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 42.5, y: -0.52, z: 0}
-  m_LocalScale: {x: 1.18, y: 1.12, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 910000002}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!212 &910000210
-SpriteRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 910000208}
-  m_Enabled: 1
-  m_CastShadows: 0
-  m_ReceiveShadows: 0
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 0
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 0
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 0
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: -4
-  m_Sprite: {fileID: 8147493362911836612, guid: 57b7a6d89c2d8d74db422613c593652b, type: 3}
-  m_Color: {r: 0.58, g: 0.63, b: 0.74, a: 1}
-  m_FlipX: 0
-  m_FlipY: 0
-  m_DrawMode: 0
-  m_Size: {x: 1, y: 1}
-  m_AdaptiveModeThreshold: 0.5
-  m_SpriteTileMode: 0
-  m_WasSpriteAssigned: 1
-  m_MaskInteraction: 0
-  m_SpriteSortPoint: 0
---- !u!1 &910000211
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 910000212}
-  - component: {fileID: 910000213}
-  m_Layer: 0
-  m_Name: IronGateAccent_L
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &910000212
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 910000211}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 26, y: 0.3, z: 0}
-  m_LocalScale: {x: 0.9, y: 0.92, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 910000002}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!212 &910000213
-SpriteRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 910000211}
-  m_Enabled: 1
-  m_CastShadows: 0
-  m_ReceiveShadows: 0
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 0
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 0
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 0
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: -4
-  m_Sprite: {fileID: 5425168282116040950, guid: 89f20e3c44eea1d428c532608c4764cb, type: 3}
-  m_Color: {r: 0.54, g: 0.59, b: 0.7, a: 1}
-  m_FlipX: 0
-  m_FlipY: 0
-  m_DrawMode: 0
-  m_Size: {x: 1, y: 1}
-  m_AdaptiveModeThreshold: 0.5
-  m_SpriteTileMode: 0
-  m_WasSpriteAssigned: 1
-  m_MaskInteraction: 0
-  m_SpriteSortPoint: 0
---- !u!1 &910000214
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 910000215}
-  - component: {fileID: 910000216}
-  m_Layer: 0
-  m_Name: IronGateAccent_R
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &910000215
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 910000214}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 45.1, y: 0.3, z: 0}
-  m_LocalScale: {x: 0.9, y: 0.92, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 910000002}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!212 &910000216
-SpriteRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 910000214}
-  m_Enabled: 1
-  m_CastShadows: 0
-  m_ReceiveShadows: 0
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 0
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 0
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 0
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: -4
-  m_Sprite: {fileID: 5425168282116040950, guid: 89f20e3c44eea1d428c532608c4764cb, type: 3}
-  m_Color: {r: 0.54, g: 0.59, b: 0.7, a: 1}
-  m_FlipX: 1
-  m_FlipY: 0
-  m_DrawMode: 0
-  m_Size: {x: 1, y: 1}
-  m_AdaptiveModeThreshold: 0.5
-  m_SpriteTileMode: 0
-  m_WasSpriteAssigned: 1
-  m_MaskInteraction: 0
-  m_SpriteSortPoint: 0
---- !u!1 &910000217
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 910000218}
-  - component: {fileID: 910000219}
-  m_Layer: 0
-  m_Name: BrokenBench_Palace
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &910000218
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 910000217}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 14.3, y: -0.6, z: 0}
-  m_LocalScale: {x: 0.92, y: 0.92, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 910000002}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!212 &910000219
-SpriteRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 910000217}
   m_Enabled: 1
   m_CastShadows: 0
   m_ReceiveShadows: 0
@@ -31882,7 +31558,7 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
---- !u!1 &910000220
+--- !u!1 &910000208
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -31890,8 +31566,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 910000221}
-  - component: {fileID: 910000222}
+  - component: {fileID: 910000209}
+  - component: {fileID: 910000210}
   m_Layer: 0
   m_Name: StoneRubble_Corr
   m_TagString: Untagged
@@ -31899,13 +31575,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &910000221
+--- !u!4 &910000209
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 910000220}
+  m_GameObject: {fileID: 910000208}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 10.2, y: -0.78, z: 0}
@@ -31914,13 +31590,13 @@ Transform:
   m_Children: []
   m_Father: {fileID: 910000002}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!212 &910000222
+--- !u!212 &910000210
 SpriteRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 910000220}
+  m_GameObject: {fileID: 910000208}
   m_Enabled: 1
   m_CastShadows: 0
   m_ReceiveShadows: 0
@@ -31969,7 +31645,7 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
---- !u!1 &910000223
+--- !u!1 &910000211
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -31977,8 +31653,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 910000224}
-  - component: {fileID: 910000225}
+  - component: {fileID: 910000212}
+  - component: {fileID: 910000213}
   m_Layer: 0
   m_Name: StoneRubble_ArenaL
   m_TagString: Untagged
@@ -31986,13 +31662,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &910000224
+--- !u!4 &910000212
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 910000223}
+  m_GameObject: {fileID: 910000211}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 32.4, y: -0.78, z: 0}
@@ -32001,13 +31677,13 @@ Transform:
   m_Children: []
   m_Father: {fileID: 910000002}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!212 &910000225
+--- !u!212 &910000213
 SpriteRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 910000223}
+  m_GameObject: {fileID: 910000211}
   m_Enabled: 1
   m_CastShadows: 0
   m_ReceiveShadows: 0
@@ -32056,7 +31732,7 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
---- !u!1 &910000226
+--- !u!1 &910000214
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -32064,8 +31740,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 910000227}
-  - component: {fileID: 910000228}
+  - component: {fileID: 910000215}
+  - component: {fileID: 910000216}
   m_Layer: 0
   m_Name: StoneRubble_ArenaR
   m_TagString: Untagged
@@ -32073,13 +31749,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &910000227
+--- !u!4 &910000215
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 910000226}
+  m_GameObject: {fileID: 910000214}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 41.6, y: -0.78, z: 0}
@@ -32088,13 +31764,13 @@ Transform:
   m_Children: []
   m_Father: {fileID: 910000002}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!212 &910000228
+--- !u!212 &910000216
 SpriteRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 910000226}
+  m_GameObject: {fileID: 910000214}
   m_Enabled: 1
   m_CastShadows: 0
   m_ReceiveShadows: 0
@@ -32143,6 +31819,354 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
+--- !u!1 &910000217
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 910000218}
+  - component: {fileID: 910000219}
+  m_Layer: 0
+  m_Name: Chain_Corr1
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &910000218
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 910000217}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 7.5, y: 6.85, z: 0}
+  m_LocalScale: {x: 0.7, y: 0.85, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 910000002}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!212 &910000219
+SpriteRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 910000217}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 0
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 0
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: -4
+  m_Sprite: {fileID: 21300000, guid: 877ab95db96f21843bcb411010a849db, type: 3}
+  m_Color: {r: 0.58, g: 0.63, b: 0.74, a: 0.92}
+  m_FlipX: 0
+  m_FlipY: 0
+  m_DrawMode: 0
+  m_Size: {x: 1, y: 1}
+  m_AdaptiveModeThreshold: 0.5
+  m_SpriteTileMode: 0
+  m_WasSpriteAssigned: 1
+  m_MaskInteraction: 0
+  m_SpriteSortPoint: 0
+--- !u!1 &910000220
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 910000221}
+  - component: {fileID: 910000222}
+  m_Layer: 0
+  m_Name: Chandelier_Corr1
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &910000221
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 910000220}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 7.5, y: 5.05, z: 0}
+  m_LocalScale: {x: 0.58, y: 0.58, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 910000002}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!212 &910000222
+SpriteRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 910000220}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 0
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 0
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: -3
+  m_Sprite: {fileID: -1620194627932743499, guid: f581f34183e3ab948836c005aa8472cc, type: 3}
+  m_Color: {r: 0.95, g: 0.97, b: 1, a: 1}
+  m_FlipX: 0
+  m_FlipY: 0
+  m_DrawMode: 0
+  m_Size: {x: 1, y: 1}
+  m_AdaptiveModeThreshold: 0.5
+  m_SpriteTileMode: 0
+  m_WasSpriteAssigned: 1
+  m_MaskInteraction: 0
+  m_SpriteSortPoint: 0
+--- !u!1 &910000223
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 910000224}
+  - component: {fileID: 910000225}
+  m_Layer: 0
+  m_Name: Light_Corr1
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &910000224
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 910000223}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 7.5, y: 2.6, z: 0}
+  m_LocalScale: {x: 2.4, y: 3.8, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 910000002}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!212 &910000225
+SpriteRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 910000223}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 0
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 0
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: -2
+  m_Sprite: {fileID: 21300000, guid: 67eeb0cff950b714f939eba91b412879, type: 3}
+  m_Color: {r: 0.84, g: 0.91, b: 1, a: 0.12}
+  m_FlipX: 0
+  m_FlipY: 0
+  m_DrawMode: 0
+  m_Size: {x: 1, y: 1}
+  m_AdaptiveModeThreshold: 0.5
+  m_SpriteTileMode: 0
+  m_WasSpriteAssigned: 1
+  m_MaskInteraction: 0
+  m_SpriteSortPoint: 0
+--- !u!1 &910000226
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 910000227}
+  - component: {fileID: 910000228}
+  m_Layer: 0
+  m_Name: Chain_Corr2
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &910000227
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 910000226}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 21.1, y: 6.85, z: 0}
+  m_LocalScale: {x: 0.7, y: 0.85, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 910000002}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!212 &910000228
+SpriteRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 910000226}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 0
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 0
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: -4
+  m_Sprite: {fileID: 21300000, guid: 877ab95db96f21843bcb411010a849db, type: 3}
+  m_Color: {r: 0.58, g: 0.63, b: 0.74, a: 0.92}
+  m_FlipX: 0
+  m_FlipY: 0
+  m_DrawMode: 0
+  m_Size: {x: 1, y: 1}
+  m_AdaptiveModeThreshold: 0.5
+  m_SpriteTileMode: 0
+  m_WasSpriteAssigned: 1
+  m_MaskInteraction: 0
+  m_SpriteSortPoint: 0
 --- !u!1 &910000229
 GameObject:
   m_ObjectHideFlags: 0
@@ -32154,7 +32178,7 @@ GameObject:
   - component: {fileID: 910000230}
   - component: {fileID: 910000231}
   m_Layer: 0
-  m_Name: Chain_Corr1
+  m_Name: Chandelier_Corr2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -32169,8 +32193,8 @@ Transform:
   m_GameObject: {fileID: 910000229}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 10.9, y: 6.95, z: 0}
-  m_LocalScale: {x: 0.7, y: 0.72, z: 1}
+  m_LocalPosition: {x: 21.1, y: 5.05, z: 0}
+  m_LocalScale: {x: 0.58, y: 0.58, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 910000002}
@@ -32218,9 +32242,9 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: -4
-  m_Sprite: {fileID: 21300000, guid: 877ab95db96f21843bcb411010a849db, type: 3}
-  m_Color: {r: 0.58, g: 0.63, b: 0.74, a: 0.92}
+  m_SortingOrder: -3
+  m_Sprite: {fileID: -1620194627932743499, guid: f581f34183e3ab948836c005aa8472cc, type: 3}
+  m_Color: {r: 0.95, g: 0.97, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -32241,7 +32265,7 @@ GameObject:
   - component: {fileID: 910000233}
   - component: {fileID: 910000234}
   m_Layer: 0
-  m_Name: Chandelier_Corr1
+  m_Name: Light_Corr2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -32256,8 +32280,8 @@ Transform:
   m_GameObject: {fileID: 910000232}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 10.9, y: 5.05, z: 0}
-  m_LocalScale: {x: 0.58, y: 0.58, z: 1}
+  m_LocalPosition: {x: 21.1, y: 2.6, z: 0}
+  m_LocalScale: {x: 2.4, y: 3.8, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 910000002}
@@ -32305,9 +32329,9 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: -3
-  m_Sprite: {fileID: -1620194627932743499, guid: f581f34183e3ab948836c005aa8472cc, type: 3}
-  m_Color: {r: 0.95, g: 0.97, b: 1, a: 1}
+  m_SortingOrder: -2
+  m_Sprite: {fileID: 21300000, guid: 67eeb0cff950b714f939eba91b412879, type: 3}
+  m_Color: {r: 0.84, g: 0.91, b: 1, a: 0.12}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -32328,7 +32352,7 @@ GameObject:
   - component: {fileID: 910000236}
   - component: {fileID: 910000237}
   m_Layer: 0
-  m_Name: Light_Corr1
+  m_Name: Chain_ArenaL
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -32343,8 +32367,8 @@ Transform:
   m_GameObject: {fileID: 910000235}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 10.9, y: 2.6, z: 0}
-  m_LocalScale: {x: 2.4, y: 3.8, z: 1}
+  m_LocalPosition: {x: 31.5, y: 7.45, z: 0}
+  m_LocalScale: {x: 0.75, y: 0.88, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 910000002}
@@ -32356,354 +32380,6 @@ SpriteRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 910000235}
-  m_Enabled: 1
-  m_CastShadows: 0
-  m_ReceiveShadows: 0
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 0
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 0
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 0
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: -2
-  m_Sprite: {fileID: 21300000, guid: 67eeb0cff950b714f939eba91b412879, type: 3}
-  m_Color: {r: 0.84, g: 0.91, b: 1, a: 0.12}
-  m_FlipX: 0
-  m_FlipY: 0
-  m_DrawMode: 0
-  m_Size: {x: 1, y: 1}
-  m_AdaptiveModeThreshold: 0.5
-  m_SpriteTileMode: 0
-  m_WasSpriteAssigned: 1
-  m_MaskInteraction: 0
-  m_SpriteSortPoint: 0
---- !u!1 &910000238
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 910000239}
-  - component: {fileID: 910000240}
-  m_Layer: 0
-  m_Name: Chain_Corr2
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &910000239
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 910000238}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 17.7, y: 6.95, z: 0}
-  m_LocalScale: {x: 0.7, y: 0.72, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 910000002}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!212 &910000240
-SpriteRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 910000238}
-  m_Enabled: 1
-  m_CastShadows: 0
-  m_ReceiveShadows: 0
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 0
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 0
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 0
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: -4
-  m_Sprite: {fileID: 21300000, guid: 877ab95db96f21843bcb411010a849db, type: 3}
-  m_Color: {r: 0.58, g: 0.63, b: 0.74, a: 0.92}
-  m_FlipX: 0
-  m_FlipY: 0
-  m_DrawMode: 0
-  m_Size: {x: 1, y: 1}
-  m_AdaptiveModeThreshold: 0.5
-  m_SpriteTileMode: 0
-  m_WasSpriteAssigned: 1
-  m_MaskInteraction: 0
-  m_SpriteSortPoint: 0
---- !u!1 &910000241
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 910000242}
-  - component: {fileID: 910000243}
-  m_Layer: 0
-  m_Name: Chandelier_Corr2
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &910000242
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 910000241}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 17.7, y: 5.05, z: 0}
-  m_LocalScale: {x: 0.58, y: 0.58, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 910000002}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!212 &910000243
-SpriteRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 910000241}
-  m_Enabled: 1
-  m_CastShadows: 0
-  m_ReceiveShadows: 0
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 0
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 0
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 0
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: -3
-  m_Sprite: {fileID: -1620194627932743499, guid: f581f34183e3ab948836c005aa8472cc, type: 3}
-  m_Color: {r: 0.95, g: 0.97, b: 1, a: 1}
-  m_FlipX: 0
-  m_FlipY: 0
-  m_DrawMode: 0
-  m_Size: {x: 1, y: 1}
-  m_AdaptiveModeThreshold: 0.5
-  m_SpriteTileMode: 0
-  m_WasSpriteAssigned: 1
-  m_MaskInteraction: 0
-  m_SpriteSortPoint: 0
---- !u!1 &910000244
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 910000245}
-  - component: {fileID: 910000246}
-  m_Layer: 0
-  m_Name: Light_Corr2
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &910000245
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 910000244}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 17.7, y: 2.6, z: 0}
-  m_LocalScale: {x: 2.4, y: 3.8, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 910000002}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!212 &910000246
-SpriteRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 910000244}
-  m_Enabled: 1
-  m_CastShadows: 0
-  m_ReceiveShadows: 0
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 0
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 0
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 0
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: -2
-  m_Sprite: {fileID: 21300000, guid: 67eeb0cff950b714f939eba91b412879, type: 3}
-  m_Color: {r: 0.84, g: 0.91, b: 1, a: 0.12}
-  m_FlipX: 0
-  m_FlipY: 0
-  m_DrawMode: 0
-  m_Size: {x: 1, y: 1}
-  m_AdaptiveModeThreshold: 0.5
-  m_SpriteTileMode: 0
-  m_WasSpriteAssigned: 1
-  m_MaskInteraction: 0
-  m_SpriteSortPoint: 0
---- !u!1 &910000247
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 910000248}
-  - component: {fileID: 910000249}
-  m_Layer: 0
-  m_Name: Chain_ArenaL
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &910000248
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 910000247}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 31.5, y: 7.25, z: 0}
-  m_LocalScale: {x: 0.75, y: 0.75, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 910000002}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!212 &910000249
-SpriteRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 910000247}
   m_Enabled: 1
   m_CastShadows: 0
   m_ReceiveShadows: 0
@@ -32752,7 +32428,7 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
---- !u!1 &910000250
+--- !u!1 &910000238
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -32760,8 +32436,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 910000251}
-  - component: {fileID: 910000252}
+  - component: {fileID: 910000239}
+  - component: {fileID: 910000240}
   m_Layer: 0
   m_Name: Chandelier_ArenaL
   m_TagString: Untagged
@@ -32769,13 +32445,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &910000251
+--- !u!4 &910000239
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 910000250}
+  m_GameObject: {fileID: 910000238}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 31.5, y: 5.25, z: 0}
@@ -32784,13 +32460,13 @@ Transform:
   m_Children: []
   m_Father: {fileID: 910000002}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!212 &910000252
+--- !u!212 &910000240
 SpriteRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 910000250}
+  m_GameObject: {fileID: 910000238}
   m_Enabled: 1
   m_CastShadows: 0
   m_ReceiveShadows: 0
@@ -32839,7 +32515,7 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
---- !u!1 &910000253
+--- !u!1 &910000241
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -32847,8 +32523,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 910000254}
-  - component: {fileID: 910000255}
+  - component: {fileID: 910000242}
+  - component: {fileID: 910000243}
   m_Layer: 0
   m_Name: Light_ArenaL
   m_TagString: Untagged
@@ -32856,13 +32532,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &910000254
+--- !u!4 &910000242
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 910000253}
+  m_GameObject: {fileID: 910000241}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 31.5, y: 2.65, z: 0}
@@ -32871,13 +32547,13 @@ Transform:
   m_Children: []
   m_Father: {fileID: 910000002}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!212 &910000255
+--- !u!212 &910000243
 SpriteRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 910000253}
+  m_GameObject: {fileID: 910000241}
   m_Enabled: 1
   m_CastShadows: 0
   m_ReceiveShadows: 0
@@ -32926,7 +32602,7 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
---- !u!1 &910000256
+--- !u!1 &910000244
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -32934,8 +32610,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 910000257}
-  - component: {fileID: 910000258}
+  - component: {fileID: 910000245}
+  - component: {fileID: 910000246}
   m_Layer: 0
   m_Name: Chain_ArenaC
   m_TagString: Untagged
@@ -32943,28 +32619,28 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &910000257
+--- !u!4 &910000245
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 910000256}
+  m_GameObject: {fileID: 910000244}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 37, y: 7.7, z: 0}
-  m_LocalScale: {x: 0.82, y: 0.72, z: 1}
+  m_LocalPosition: {x: 37, y: 7.85, z: 0}
+  m_LocalScale: {x: 0.82, y: 0.85, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 910000002}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!212 &910000258
+--- !u!212 &910000246
 SpriteRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 910000256}
+  m_GameObject: {fileID: 910000244}
   m_Enabled: 1
   m_CastShadows: 0
   m_ReceiveShadows: 0
@@ -33013,7 +32689,7 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
---- !u!1 &910000259
+--- !u!1 &910000247
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -33021,8 +32697,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 910000260}
-  - component: {fileID: 910000261}
+  - component: {fileID: 910000248}
+  - component: {fileID: 910000249}
   m_Layer: 0
   m_Name: Chandelier_ArenaC
   m_TagString: Untagged
@@ -33030,28 +32706,28 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &910000260
+--- !u!4 &910000248
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 910000259}
+  m_GameObject: {fileID: 910000247}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 37, y: 5.8, z: 0}
+  m_LocalPosition: {x: 37, y: 5.75, z: 0}
   m_LocalScale: {x: 0.88, y: 0.88, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 910000002}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!212 &910000261
+--- !u!212 &910000249
 SpriteRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 910000259}
+  m_GameObject: {fileID: 910000247}
   m_Enabled: 1
   m_CastShadows: 0
   m_ReceiveShadows: 0
@@ -33100,7 +32776,7 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
---- !u!1 &910000262
+--- !u!1 &910000250
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -33108,8 +32784,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 910000263}
-  - component: {fileID: 910000264}
+  - component: {fileID: 910000251}
+  - component: {fileID: 910000252}
   m_Layer: 0
   m_Name: Light_ArenaC
   m_TagString: Untagged
@@ -33117,13 +32793,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &910000263
+--- !u!4 &910000251
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 910000262}
+  m_GameObject: {fileID: 910000250}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 37, y: 2.85, z: 0}
@@ -33132,13 +32808,13 @@ Transform:
   m_Children: []
   m_Father: {fileID: 910000002}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!212 &910000264
+--- !u!212 &910000252
 SpriteRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 910000262}
+  m_GameObject: {fileID: 910000250}
   m_Enabled: 1
   m_CastShadows: 0
   m_ReceiveShadows: 0
@@ -33187,7 +32863,7 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
---- !u!1 &910000265
+--- !u!1 &910000253
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -33195,8 +32871,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 910000266}
-  - component: {fileID: 910000267}
+  - component: {fileID: 910000254}
+  - component: {fileID: 910000255}
   m_Layer: 0
   m_Name: Chain_ArenaR
   m_TagString: Untagged
@@ -33204,28 +32880,28 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &910000266
+--- !u!4 &910000254
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 910000265}
+  m_GameObject: {fileID: 910000253}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 42.5, y: 7.25, z: 0}
-  m_LocalScale: {x: 0.75, y: 0.75, z: 1}
+  m_LocalPosition: {x: 42.5, y: 7.45, z: 0}
+  m_LocalScale: {x: 0.75, y: 0.88, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 910000002}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!212 &910000267
+--- !u!212 &910000255
 SpriteRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 910000265}
+  m_GameObject: {fileID: 910000253}
   m_Enabled: 1
   m_CastShadows: 0
   m_ReceiveShadows: 0
@@ -33274,7 +32950,7 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
---- !u!1 &910000268
+--- !u!1 &910000256
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -33282,8 +32958,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 910000269}
-  - component: {fileID: 910000270}
+  - component: {fileID: 910000257}
+  - component: {fileID: 910000258}
   m_Layer: 0
   m_Name: Chandelier_ArenaR
   m_TagString: Untagged
@@ -33291,13 +32967,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &910000269
+--- !u!4 &910000257
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 910000268}
+  m_GameObject: {fileID: 910000256}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 42.5, y: 5.25, z: 0}
@@ -33306,13 +32982,13 @@ Transform:
   m_Children: []
   m_Father: {fileID: 910000002}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!212 &910000270
+--- !u!212 &910000258
 SpriteRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 910000268}
+  m_GameObject: {fileID: 910000256}
   m_Enabled: 1
   m_CastShadows: 0
   m_ReceiveShadows: 0
@@ -33361,7 +33037,7 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
---- !u!1 &910000271
+--- !u!1 &910000259
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -33369,8 +33045,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 910000272}
-  - component: {fileID: 910000273}
+  - component: {fileID: 910000260}
+  - component: {fileID: 910000261}
   m_Layer: 0
   m_Name: Light_ArenaR
   m_TagString: Untagged
@@ -33378,13 +33054,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &910000272
+--- !u!4 &910000260
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 910000271}
+  m_GameObject: {fileID: 910000259}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 42.5, y: 2.65, z: 0}
@@ -33393,13 +33069,13 @@ Transform:
   m_Children: []
   m_Father: {fileID: 910000002}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!212 &910000273
+--- !u!212 &910000261
 SpriteRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 910000271}
+  m_GameObject: {fileID: 910000259}
   m_Enabled: 1
   m_CastShadows: 0
   m_ReceiveShadows: 0
@@ -33448,6 +33124,93 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
+--- !u!1 &910000900
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 910000901}
+  - component: {fileID: 910000902}
+  m_Layer: 0
+  m_Name: GateWallPillarFill
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &910000901
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 910000900}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 27.55, y: 6.1, z: 0}
+  m_LocalScale: {x: 1.45, y: 1.05, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 910000002}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!212 &910000902
+SpriteRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 910000900}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 0
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 0
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_Sprite: {fileID: 4907504230564479014, guid: 00dc3d9208783044bb9553cc5c3b773c, type: 3}
+  m_Color: {r: 0.52, g: 0.56, b: 0.68, a: 1}
+  m_FlipX: 0
+  m_FlipY: 0
+  m_DrawMode: 0
+  m_Size: {x: 1, y: 1}
+  m_AdaptiveModeThreshold: 0.5
+  m_SpriteTileMode: 0
+  m_WasSpriteAssigned: 1
+  m_MaskInteraction: 0
+  m_SpriteSortPoint: 0
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -33463,3 +33226,34 @@ SceneRoots:
   - {fileID: 1977866709}
   - {fileID: 1712292476}
   - {fileID: 301959994}
+
+--- !u!114 &1438670601
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1438670510}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b4e9c1a2d8f40e6b5c3a1d9e7f20481, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  skill: {fileID: 0}
+  playerRenderer: {fileID: 0}
+  ringSprite:
+  - {fileID: -5600210491334539668, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
+  glowSprite:
+  - {fileID: -2441125200800004624, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
+  shroudSprites:
+  - {fileID: -6570041697449250769, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
+  - {fileID: 6579653977764501357, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
+  - {fileID: 6663450934805161485, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
+  streakSprites:
+  - {fileID: -1010585869362653012, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
+  - {fileID: -5711221202447884383, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
+  sparkSprites:
+  - {fileID: 6913825056582796590, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
+  crystalPink: {r: 1, g: 0.42, b: 0.85, a: 1}
+  crystalCore: {r: 1, g: 0.88, b: 0.98, a: 1}
+  crystalDeep: {r: 0.85, g: 0.22, b: 0.72, a: 0.9}

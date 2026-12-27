@@ -167,6 +167,25 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   rb: {fileID: 514828033672786000}
   sr: {fileID: 7202885081398239073}
-  moveSpeed: 30
+  moveSpeed: 22
   duration: 3
   damage: 10
+  flightFrames:
+  - {fileID: -4410085065958917486, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
+  - {fileID: -6570041697449250769, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
+  - {fileID: 6579653977764501357, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
+  - {fileID: 6663450934805161485, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
+  - {fileID: 6579653977764501357, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
+  - {fileID: -6570041697449250769, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
+  castFlashFrames:
+  - {fileID: 6913825056582796590, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
+  ringFrames:
+  - {fileID: -5600210491334539668, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
+  wispFrames:
+  - {fileID: -2441125200800004624, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
+  impactFrames:
+  - {fileID: 6913825056582796590, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
+  - {fileID: 5963080435063622079, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
+  - {fileID: 5036454678934316487, guid: 221b8b6e536038d4f83fe897ec1ce082, type: 3}
+  frameRate: 20
+  trailInterval: 0.032

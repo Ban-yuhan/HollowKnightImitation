@@ -199,7 +199,7 @@ public class PlayerMovement : MonoBehaviour
     {
         if (rb == null) return;
 
-        if (skill != null && (skill.isDash || skill.isFired || skill.isFallAttacking || skill.isCryDashing || skill.isChargingCryDash))
+        if (skill != null && (skill.isDash || skill.isFired || skill.isFallAttacking || skill.isCryDashing || skill.isChargingCryDash || skill.isSoulExploding))
         {
             return;
         }
@@ -235,7 +235,7 @@ public class PlayerMovement : MonoBehaviour
             return;
         }
 
-        if (skill != null && (skill.isDash || skill.isFired || skill.isFallAttacking || skill.isChargingSoul || skill.isCryDashing || skill.isChargingCryDash))
+        if (skill != null && (skill.isDash || skill.isFired || skill.isFallAttacking || skill.isChargingSoul || skill.isCryDashing || skill.isChargingCryDash || skill.isSoulExploding))
         {
             return;
         }
@@ -314,7 +314,7 @@ public class PlayerMovement : MonoBehaviour
     private bool TryExecuteJump()
     {
         if (rb == null) return false;
-        if (skill != null && (skill.isFallAttacking || skill.isChargingSoul || skill.isChargingCryDash || skill.isCryDashing))
+        if (skill != null && (skill.isFallAttacking || skill.isChargingSoul || skill.isChargingCryDash || skill.isCryDashing || skill.isSoulExploding || skill.IsCryDashJumpLocked))
         {
             return false;
         }
@@ -437,6 +437,12 @@ public class PlayerMovement : MonoBehaviour
             lastWallDirection = detectedWall;
             wallCoyoteTimer = wallCoyoteTime;
 
+            // 할로우 나이트 규칙: 벽에 붙을 때 손과 발이 벽 쪽을 향하고 망토가 바깥으로 펄럭이도록 방향 고정
+            if (sr != null)
+            {
+                sr.flipX = wallDirection == 1;
+            }
+
             // 할로우 나이트 규칙: 벽에 닿아 미끄러지는 순간 공중 점프 횟수 회복
             remainAirJumps = MaxAirJumps;
 
@@ -476,10 +482,30 @@ public class PlayerMovement : MonoBehaviour
 
             if (VerticalattackEffectPrefab != null)
             {
-                Vector3 offset = new Vector3(0f, -0.95f, 0f);
+                // 할로우 나이트 기준: 하단 베기 궤적이 바닥 타일을 깊게 뚫지 않도록 지면 거리만큼 클램프 + 착지 중에도 바닥선 유지
+                float baseOffsetY = -0.78f;
+                float scaleYMul = 1f;
+                float? minWorldY = null;
+                Vector3 rayOrigin = FootPoint != null ? FootPoint.position : transform.position;
+                RaycastHit2D floorHit = Physics2D.Raycast(rayOrigin, Vector2.down, 2.5f, groundMask);
+                if (floorHit.collider != null)
+                {
+                    float halfArcHeight = 0.72f;
+                    minWorldY = floorHit.point.y + halfArcHeight * 0.55f;
+                    if (floorHit.distance <= 1.35f)
+                    {
+                        float clampedCenterY = Mathf.Max(transform.position.y + baseOffsetY, minWorldY.Value);
+                        baseOffsetY = Mathf.Min(-0.38f, clampedCenterY - transform.position.y);
+                        scaleYMul = Mathf.Clamp(floorHit.distance / 1.15f, 0.58f, 1f);
+                    }
+                }
+
+                Vector3 offset = new Vector3(0f, baseOffsetY, 0f);
                 GameObject effect = Instantiate(VerticalattackEffectPrefab, transform.position + offset, Quaternion.Euler(0f, 0f, 90f));
+                Vector3 s = effect.transform.localScale;
+                effect.transform.localScale = new Vector3(s.x * scaleYMul, s.y, s.z);
                 Slash slash = effect.GetComponent<Slash>();
-                if (slash != null) slash.Initialize(transform, offset, false);
+                if (slash != null) slash.Initialize(transform, offset, false, minWorldY);
                 else Destroy(effect, 0.13f);
             }
         }
@@ -564,6 +590,7 @@ public class PlayerMovement : MonoBehaviour
         }
     }
 
+    public void ConsumeJumpBuffer() => jumpBufferTimer = -1f;
     public bool GetIsGrounded() => isGrounded;
     public bool IsWithinCoyoteTime() => isGrounded || coyoteTimer > 0f;
     public bool GetIsWallslide() => stickWall;

@@ -40,8 +40,16 @@ public class PlayerSkill : MonoBehaviour
     [SerializeField] private float ChargeThreshould = 0.5f;
     [SerializeField] private bool isChargingX;
     private float ChargeTimer = 0f;
+    private bool isNailArtReady = false;
+    private float lastDashTime = -10f;
+    private float cycloneAirTimer = 0f;
 
     [SerializeField] private GameObject SpinSlashPrefab;
+    [Header("대못 기술 (Nail Arts) 이펙트 스프라이트")]
+    [SerializeField] private Sprite[] nailArtSlashFrames;
+    [SerializeField] private Sprite dashSlashSprite;
+    [SerializeField] private Sprite chargeReadySprite;
+    private SpriteRenderer chargeAuraRenderer;
 
     [Header("대시 설정")]
     [SerializeField] private float DashSpeed = 10.0f;
@@ -94,6 +102,16 @@ public class PlayerSkill : MonoBehaviour
     public event Action<int, int> OnSoulChanged;
     public event Action OnFocusHealCompleted;
     public event Action<float> OnDashStarted;
+    public event Action OnFireSpiritCast;
+    public event Action OnSoulExplosionCast;
+    public event Action<NailArtSlash.ArtType> OnNailArtTriggered;
+    public event Action<float> OnCrystalDashStarted;
+    public event Action<Vector3, float> OnCrystalDashImpact;
+
+    private float soulExplosionHoverTimer = 0f;
+    private float cryDashJumpLockTimer = 0f;
+    public bool isSoulExploding => soulExplosionHoverTimer > 0f;
+    public bool IsCryDashJumpLocked => cryDashJumpLockTimer > 0f;
 
     public enum FallAttackPhase { None, Prepare, Plunge, Land }
     public FallAttackPhase CurrentFallAttackPhase { get; private set; }
@@ -129,6 +147,7 @@ public class PlayerSkill : MonoBehaviour
     public int GetMaxSoul() => maxSoul;
     public int GetSkillSoulCost() => skillSoulCost;
     public float GetFocusChargeProgress() => isChargingSoul && SoulchargeTime > 0f ? Mathf.Clamp01(SoulChargeTimer / SoulchargeTime) : 0f;
+    public float GetCrystalDashChargeProgress() => isChargingCryDash && CryDashChargeTime > 0f ? Mathf.Clamp01(CryDashChargeTimer / CryDashChargeTime) : 0f;
 
     public void CancelChannelingOnHit()
     {
@@ -136,12 +155,22 @@ public class PlayerSkill : MonoBehaviour
         SoulChargeTimer = 0f;
         isChargingCryDash = false;
         CryDashChargeTimer = 0f;
+        isChargingX = false;
+        ChargeTimer = 0f;
+        isNailArtReady = false;
+        UpdateChargeAura(false);
 
         if (isCryDashing)
         {
             isCryDashing = false;
             if (rb != null) rb.gravityScale = 1f;
         }
+        if (soulExplosionHoverTimer > 0f)
+        {
+            soulExplosionHoverTimer = 0f;
+            if (rb != null) rb.gravityScale = 1f;
+        }
+        cryDashJumpLockTimer = 0f;
     }
 
     private void Update()
@@ -159,6 +188,7 @@ public class PlayerSkill : MonoBehaviour
 
         DashTimer += Time.deltaTime;
         FireTimer += Time.deltaTime;
+        if (cryDashJumpLockTimer > 0f) cryDashJumpLockTimer -= Time.deltaTime;
 
         if (DashTimer > DashCoolDown) CanDash = true;
         if (FireTimer > FireCoolDown) canFire = true;
@@ -184,13 +214,193 @@ public class PlayerSkill : MonoBehaviour
         }
 
         UpdateCrystalDashInput();
+        UpdateNailArtChargeInput();
+    }
+
+    private void UpdateNailArtChargeInput()
+    {
+        bool anyNailArtUnlocked = UnlockChargeAttack || UnlockSpinSlash || UnlockDashAttack;
+        if (!anyNailArtUnlocked || isChargingSoul || isChargingCryDash || isCryDashing || isFallAttacking)
+        {
+            if (isChargingX)
+            {
+                isChargingX = false;
+                ChargeTimer = 0f;
+                isNailArtReady = false;
+                UpdateChargeAura(false);
+            }
+            return;
+        }
+
+        if (Input.GetKey(KeyCode.X))
+        {
+            isChargingX = true;
+            ChargeTimer += Time.deltaTime;
+            if (ChargeTimer >= ChargeThreshould)
+            {
+                isNailArtReady = true;
+            }
+            UpdateChargeAura(isNailArtReady);
+        }
+        else if (Input.GetKeyUp(KeyCode.X))
+        {
+            if (isNailArtReady)
+            {
+                ReleaseNailArt();
+            }
+
+            isChargingX = false;
+            ChargeTimer = 0f;
+            isNailArtReady = false;
+            UpdateChargeAura(false);
+        }
+    }
+
+    private void UpdateChargeAura(bool visible)
+    {
+        if (!visible)
+        {
+            if (chargeAuraRenderer != null) chargeAuraRenderer.enabled = false;
+            return;
+        }
+
+        if (chargeAuraRenderer == null && chargeReadySprite != null)
+        {
+            GameObject auraObj = new GameObject("NailArtChargeAura");
+            auraObj.transform.SetParent(transform, false);
+            auraObj.transform.localPosition = Vector3.zero;
+            chargeAuraRenderer = auraObj.AddComponent<SpriteRenderer>();
+            chargeAuraRenderer.sprite = chargeReadySprite;
+            if (sr != null)
+            {
+                chargeAuraRenderer.sortingLayerID = sr.sortingLayerID;
+                chargeAuraRenderer.sortingOrder = sr.sortingOrder - 1;
+            }
+        }
+
+        if (chargeAuraRenderer != null)
+        {
+            chargeAuraRenderer.enabled = true;
+            float pulse = 0.72f + 0.14f * Mathf.Sin(Time.time * 16f);
+            chargeAuraRenderer.transform.localScale = Vector3.one * pulse;
+            chargeAuraRenderer.color = new Color(0.95f, 0.98f, 1f, 0.55f);
+        }
+    }
+
+    private void ReleaseNailArt()
+    {
+        float dir = (sr != null && sr.flipX) ? 1f : -1f;
+        bool recentDash = isDash || (Time.time - lastDashTime) <= 0.28f;
+
+        if (UnlockDashAttack && recentDash)
+        {
+            ExecuteDashSlash(dir);
+        }
+        else if (UnlockSpinSlash && (Input.GetKey(KeyCode.UpArrow) || Input.GetKey(KeyCode.DownArrow)))
+        {
+            ExecuteSpinSlash(dir);
+        }
+        else if (UnlockChargeAttack)
+        {
+            ExecuteGreatSlash(dir);
+        }
+    }
+
+    private void ExecuteGreatSlash(float dir)
+    {
+        GameObject obj = new GameObject("GreatSlashVFX");
+        NailArtSlash art = obj.AddComponent<NailArtSlash>();
+        art.Initialize(
+            NailArtSlash.ArtType.GreatSlash,
+            transform,
+            new Vector3(dir * 1.45f, 0f, 0f),
+            dir,
+            nailArtSlashFrames,
+            15,
+            0.24f,
+            new Vector2(3.6f, 2.2f),
+            new Vector3(0.88f, 0.82f, 1f),
+            this);
+
+        if (Camera.main != null && Camera.main.TryGetComponent<CameraFollow2D>(out CameraFollow2D cam))
+        {
+            cam.TriggerShake(0.14f, 0.16f);
+        }
+
+        OnNailArtTriggered?.Invoke(NailArtSlash.ArtType.GreatSlash);
+    }
+
+    private void ExecuteSpinSlash(float dir)
+    {
+        cycloneAirTimer = 0.55f;
+
+        if (SpinSlashPrefab != null)
+        {
+            GameObject prefabObj = Instantiate(SpinSlashPrefab, transform.position, Quaternion.identity);
+            Destroy(prefabObj, 0.55f);
+        }
+
+        GameObject obj = new GameObject("CycloneSlashVFX");
+        NailArtSlash art = obj.AddComponent<NailArtSlash>();
+        art.Initialize(
+            NailArtSlash.ArtType.CycloneSlash,
+            transform,
+            Vector3.zero,
+            dir,
+            nailArtSlashFrames,
+            6,
+            0.55f,
+            new Vector2(3.8f, 1.8f),
+            new Vector3(0.75f, 0.58f, 1f),
+            this);
+
+        OnNailArtTriggered?.Invoke(NailArtSlash.ArtType.CycloneSlash);
+    }
+
+    private void ExecuteDashSlash(float dir)
+    {
+        if (rb != null)
+        {
+            rb.linearVelocity = new Vector2(dir * DashSpeed * 0.75f, 0f);
+        }
+
+        Sprite[] dashFrames = dashSlashSprite != null ? new[] { dashSlashSprite } : nailArtSlashFrames;
+        GameObject obj = new GameObject("DashSlashVFX");
+        NailArtSlash art = obj.AddComponent<NailArtSlash>();
+        art.Initialize(
+            NailArtSlash.ArtType.DashSlash,
+            transform,
+            new Vector3(dir * 2.15f, -0.05f, 0f),
+            dir,
+            dashFrames,
+            15,
+            0.22f,
+            new Vector2(4.6f, 1.35f),
+            new Vector3(0.75f, 0.72f, 1f),
+            this);
+
+        if (Camera.main != null && Camera.main.TryGetComponent<CameraFollow2D>(out CameraFollow2D cam))
+        {
+            cam.TriggerShake(0.14f, 0.16f);
+        }
+
+        OnNailArtTriggered?.Invoke(NailArtSlash.ArtType.DashSlash);
     }
 
     private void UpdateCrystalDashInput()
     {
         if (Input.GetKey(KeyCode.S) && !isCryDashing && UnlockCrystalDash)
         {
-            if (movement != null && !movement.GetIsGrounded() && !movement.GetIsWallslide()) return;
+            if (movement != null && !movement.GetIsGrounded() && !movement.GetIsWallslide())
+            {
+                if (isChargingCryDash)
+                {
+                    isChargingCryDash = false;
+                    CryDashChargeTimer = 0f;
+                    if (rb != null) rb.gravityScale = 1f;
+                }
+                return;
+            }
 
             isChargingCryDash = true;
             CryDashChargeTimer += Time.deltaTime;
@@ -217,20 +427,41 @@ public class PlayerSkill : MonoBehaviour
             CryDashChargeTimer = 0f;
         }
 
-        if (isCryDashing && sr != null)
+        if (isCryDashing)
         {
-            float dir = sr.flipX ? 1f : -1f;
-            RaycastHit2D wallHit = Physics2D.Raycast(transform.position, new Vector2(dir, 0f), 0.5f, groundMask);
-            if (wallHit.collider != null)
+            // 할로우 나이트 규칙: 점프(Z) 키로 크리스탈 대시 중도 취소 가능 (같은 프레임 공중 점프 동시 발동 방지)
+            if (Input.GetKeyDown(KeyCode.Z))
             {
+                isCryDashing = false;
+                cryDashJumpLockTimer = 0.14f;
+                if (movement != null) movement.ConsumeJumpBuffer();
                 if (rb != null)
                 {
                     rb.gravityScale = 1f;
-                    rb.linearVelocity = Vector2.zero;
+                    rb.linearVelocity = new Vector2(CrydashDir * 4f, 0f);
                 }
-                isCryDashing = false;
+                return;
+            }
+
+            RaycastHit2D wallHit = Physics2D.Raycast(transform.position, new Vector2(CrydashDir, 0f), 0.58f, groundMask);
+            if (wallHit.collider != null)
+            {
+                TriggerCrystalDashWallImpact(wallHit.point);
             }
         }
+    }
+
+    private void TriggerCrystalDashWallImpact(Vector3 hitPoint)
+    {
+        if (!isCryDashing) return;
+
+        isCryDashing = false;
+        if (rb != null)
+        {
+            rb.gravityScale = 1f;
+            rb.linearVelocity = new Vector2(-CrydashDir * 2.4f, 1.6f);
+        }
+        OnCrystalDashImpact?.Invoke(hitPoint, CrydashDir);
     }
 
     private void FixedUpdate()
@@ -264,6 +495,26 @@ public class PlayerSkill : MonoBehaviour
         if (isCryDashing)
         {
             rb.linearVelocity = new Vector2(CrydashDir * CryDashSpeed, 0f);
+        }
+
+        if (soulExplosionHoverTimer > 0f)
+        {
+            soulExplosionHoverTimer -= Time.fixedDeltaTime;
+            rb.gravityScale = 0f;
+            rb.linearVelocity = Vector2.zero;
+            if (soulExplosionHoverTimer <= 0f)
+            {
+                rb.gravityScale = 1f;
+            }
+        }
+
+        if (cycloneAirTimer > 0f)
+        {
+            cycloneAirTimer -= Time.fixedDeltaTime;
+            if (rb.linearVelocity.y < -1.5f)
+            {
+                rb.linearVelocity = new Vector2(rb.linearVelocity.x, -1.5f);
+            }
         }
     }
 
@@ -376,6 +627,7 @@ public class PlayerSkill : MonoBehaviour
         if (!UnlockDash || rb == null || sr == null) return;
 
         DashTimer = 0f;
+        lastDashTime = Time.time;
         CanDash = false;
         isDash = true;
 
@@ -408,6 +660,7 @@ public class PlayerSkill : MonoBehaviour
         if (isFired) rb.linearVelocity = new Vector2(-dir * 8f, 0f);
 
         ConsumeSoul(skillSoulCost);
+        OnFireSpiritCast?.Invoke();
 
         if (skillAudioSource != null && fireSpiritSound != null)
         {
@@ -508,14 +761,17 @@ public class PlayerSkill : MonoBehaviour
         if (!UnlockExplodeAttack || !HasEnoughSoul(skillSoulCost) || rb == null) return;
 
         rb.linearVelocity = Vector2.zero;
+        rb.gravityScale = 0f;
+        soulExplosionHoverTimer = 0.36f;
 
         if (SouleExplosionPrefab != null)
         {
-            Vector2 spawnPos = new Vector2(transform.position.x, transform.position.y + 1f);
+            Vector2 spawnPos = new Vector2(transform.position.x, transform.position.y + 1.15f);
             Instantiate(SouleExplosionPrefab, spawnPos, Quaternion.identity);
         }
 
         ConsumeSoul(skillSoulCost);
+        OnSoulExplosionCast?.Invoke();
     }
 
     private void CrystalDash()
@@ -532,18 +788,16 @@ public class PlayerSkill : MonoBehaviour
             CrydashDir *= -1f;
             if (sr != null) sr.flipX = !sr.flipX;
         }
+
+        OnCrystalDashStarted?.Invoke(CrydashDir);
     }
 
     private void OnCollisionEnter2D(Collision2D collision)
     {
         if (isCryDashing && ((1 << collision.gameObject.layer) & groundMask) != 0)
         {
-            if (rb != null)
-            {
-                rb.gravityScale = 1f;
-                rb.linearVelocity = Vector2.zero;
-            }
-            isCryDashing = false;
+            Vector3 hitPoint = collision.contactCount > 0 ? (Vector3)collision.GetContact(0).point : transform.position + new Vector3(CrydashDir * 0.45f, 0f, 0f);
+            TriggerCrystalDashWallImpact(hitPoint);
         }
     }
 }
